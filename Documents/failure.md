@@ -623,9 +623,9 @@ Use the following technology stack.
 
 ## Frontend
 
-**Astro**
+**Next**
 
-Use Astro as the primary frontend framework.
+Use Next as the primary frontend framework.
 
 For highly interactive components, use an appropriate island architecture with:
 
@@ -917,7 +917,7 @@ Some should be sad.
 
 Some should be trivial.
 
-Some should be catastrophic.
+Some should be catNextphic.
 
 The platform should allow all of them to exist side by side.
 
@@ -971,7 +971,7 @@ Create a clean monorepo:
 failure-ir/
     apps/
     web/
-    Astro application
+    Next application
 
     api/
     Node.js + Express application
@@ -1112,7 +1112,7 @@ Work in stages:
 Create:
 
 - monorepo
-- Astro frontend
+- Next frontend
 - Express backend
 - MongoDB connection
 - shared package
@@ -1219,7 +1219,7 @@ The product should remain quiet, strange, human, and memorable.
 
 Produce a fully working **MVP** with:
 
-- Astro frontend
+- Next frontend
 - Express.js backend
 - MongoDB
 - Infinite interactive failure wall
