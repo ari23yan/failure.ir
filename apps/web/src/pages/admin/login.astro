@@ -1,0 +1,79 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="ورود مدیر" description="ورود به پنل مدیریت">
+  <div class="min-h-screen bg-paper-50 paper-texture flex items-center justify-center">
+    <div class="paper-note p-8 w-full max-w-sm">
+      <h1 class="text-lg text-ink-800 text-center mb-6">ورود مدیر</h1>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs text-ink-500 mb-1">نام کاربری</label>
+          <input
+            type="text"
+            id="username"
+            class="input-quiet"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs text-ink-500 mb-1">رمز عبور</label>
+          <input
+            type="password"
+            id="password"
+            class="input-quiet"
+            required
+          />
+        </div>
+
+        <div id="error" class="hidden p-3 bg-faded-red/10 border border-faded-red/30 text-xs text-faded-red"></div>
+
+        <button type="submit" id="submit-btn" class="btn-primary w-full">
+          ورود
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('login-form') as HTMLFormElement;
+    const errorDiv = document.getElementById('error') as HTMLDivElement;
+    const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorDiv.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'در حال ورود...';
+
+      const username = (document.getElementById('username') as HTMLInputElement).value;
+      const password = (document.getElementById('password') as HTMLInputElement).value;
+
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.ok) {
+          localStorage.setItem('admin_token', data.data.token);
+          window.location.href = '/admin';
+        } else {
+          errorDiv.textContent = data.error || 'ورود ناموفق';
+          errorDiv.classList.remove('hidden');
+        }
+      } catch (err) {
+        errorDiv.textContent = 'خطا در ارتباط با سرور';
+        errorDiv.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'ورود';
+      }
+    });
+  </script>
+</BaseLayout>

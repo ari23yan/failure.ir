@@ -1,0 +1,291 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="پنل مدیریت" description="مدیریت شکست‌ها">
+  <div class="min-h-screen bg-paper-50 paper-texture">
+    <!-- Header -->
+    <header class="border-b border-paper-200 bg-paper-50/80 backdrop-blur-sm">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <a href="/" class="text-sm text-ink-500 hover:text-ink-700 transition-colors">
+            ← بازگشت به دیوار
+          </a>
+          <span class="text-sm font-medium text-ink-800">پنل مدیریت</span>
+        </div>
+        <button id="logout-btn" class="btn-quiet text-xs">خروج</button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+      <!-- Stats -->
+      <div class="grid grid-cols-4 gap-4 mb-8">
+        <div class="paper-note p-4 text-center">
+          <div class="text-2xl font-medium text-ink-800" id="stat-pending">-</div>
+          <div class="text-xs text-ink-400 mt-1">در انتظار</div>
+        </div>
+        <div class="paper-note p-4 text-center">
+          <div class="text-2xl font-medium text-ink-800" id="stat-approved">-</div>
+          <div class="text-xs text-ink-400 mt-1">تایید شده</div>
+        </div>
+        <div class="paper-note p-4 text-center">
+          <div class="text-2xl font-medium text-ink-800" id="stat-rejected">-</div>
+          <div class="text-xs text-ink-400 mt-1">رد شده</div>
+        </div>
+        <div class="paper-note p-4 text-center">
+          <div class="text-2xl font-medium text-ink-800" id="stat-reports">-</div>
+          <div class="text-xs text-ink-400 mt-1">گزارش‌ها</div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex items-center gap-4 mb-6">
+        <select id="filter-status" class="input-quiet w-32">
+          <option value="">همه وضعیت‌ها</option>
+          <option value="pending">در انتظار</option>
+          <option value="approved">تایید شده</option>
+          <option value="rejected">رد شده</option>
+          <option value="archived">آرشیو شده</option>
+        </select>
+        <select id="filter-category" class="input-quiet w-32">
+          <option value="">همه دسته‌ها</option>
+          <option value="work">کار</option>
+          <option value="business">کسب‌وکار</option>
+          <option value="education">تحصیل</option>
+          <option value="relationships">رابطه</option>
+          <option value="friendship">دوستی</option>
+          <option value="family">خانواده</option>
+          <option value="money">پول</option>
+          <option value="creativity">خلاقیت</option>
+          <option value="art">هنر</option>
+          <option value="technology">فناوری</option>
+          <option value="health">سلامت</option>
+          <option value="migration">مهاجرت</option>
+          <option value="identity">هویت</option>
+          <option value="ambition">جاه‌طلبی</option>
+          <option value="decisions">تصمیم</option>
+          <option value="rejection">رد شدن</option>
+          <option value="other">دیگر</option>
+        </select>
+        <button id="apply-filters" class="btn-quiet text-xs">اعمال فیلتر</button>
+      </div>
+
+      <!-- Failures list -->
+      <div id="failures-list" class="space-y-2">
+        <div class="text-center py-12 text-sm text-ink-400">در حال بارگذاری...</div>
+      </div>
+
+      <!-- Pagination -->
+      <div id="pagination" class="flex items-center justify-center gap-2 mt-8 hidden">
+        <button id="prev-page" class="btn-quiet text-xs">قبلی</button>
+        <span id="page-info" class="text-xs text-ink-400"></span>
+        <button id="next-page" class="btn-quiet text-xs">بعدی</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('admin_token');
+    if (!token) {
+      window.location.href = '/admin/login';
+    }
+
+    let currentPage = 1;
+    let currentStatus = '';
+    let currentCategory = '';
+
+    const failuresList = document.getElementById('failures-list')!;
+    const pagination = document.getElementById('pagination')!;
+    const prevBtn = document.getElementById('prev-page')!;
+    const nextBtn = document.getElementById('next-page')!;
+    const pageInfo = document.getElementById('page-info')!;
+
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/admin/failures?limit=100', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        if (data.ok) {
+          // This is a simplified stats - in production, use a dedicated stats endpoint
+          document.getElementById('stat-pending')!.textContent = '-';
+          document.getElementById('stat-approved')!.textContent = data.data.total;
+          document.getElementById('stat-rejected')!.textContent = '-';
+        }
+      } catch (err) {
+        console.error('Failed to load stats:', err);
+      }
+
+      try {
+        const res = await fetch('/api/admin/reports?limit=1', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById('stat-reports')!.textContent = data.data.total;
+        }
+      } catch (err) {
+        console.error('Failed to load reports:', err);
+      }
+    }
+
+    async function loadFailures() {
+      failuresList.innerHTML = '<div class="text-center py-12 text-sm text-ink-400">در حال بارگذاری...</div>';
+
+      const params = new URLSearchParams();
+      if (currentStatus) params.set('status', currentStatus);
+      if (currentCategory) params.set('category', currentCategory);
+      params.set('page', String(currentPage));
+
+      try {
+        const res = await fetch(`/api/admin/failures?${params}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          failuresList.innerHTML = `<div class="text-center py-12 text-sm text-faded-red">${data.error}</div>`;
+          return;
+        }
+
+        const { failures, total, totalPages } = data.data;
+
+        if (failures.length === 0) {
+          failuresList.innerHTML = '<div class="text-center py-12 text-sm text-ink-400">چیزی یافت نشد.</div>';
+          pagination.classList.add('hidden');
+          return;
+        }
+
+        failuresList.innerHTML = failures.map((f: any) => `
+          <div class="paper-note p-4 flex items-start justify-between gap-4">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="typewriter text-xs text-ink-400">${f.code}</span>
+                <span class="archive-label">${getStatusLabel(f.status)}</span>
+                <span class="archive-label">${getCategoryLabel(f.category)}</span>
+              </div>
+              <div class="text-sm text-ink-700 truncate">${f.title}</div>
+              <div class="text-xs text-ink-400 mt-1">
+                ${f.author.isAnonymous ? 'ناشناس' : f.author.name} · ${new Date(f.createdAt).toLocaleDateString('fa-IR')}
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${f.status === 'pending' ? `
+                <button onclick="window.__approveFailure('${f._id}')" class="btn-quiet text-xs text-faded-green">تایید</button>
+                <button onclick="window.__rejectFailure('${f._id}')" class="btn-quiet text-xs text-faded-red">رد</button>
+              ` : ''}
+              ${f.status === 'approved' ? `
+                <button onclick="window.__archiveFailure('${f._id}')" class="btn-quiet text-xs">آرشیو</button>
+              ` : ''}
+              <button onclick="window.__deleteFailure('${f._id}')" class="btn-quiet text-xs text-faded-red">حذف</button>
+            </div>
+          </div>
+        `).join('');
+
+        // Pagination
+        if (totalPages > 1) {
+          pagination.classList.remove('hidden');
+          pageInfo.textContent = `صفحه ${currentPage} از ${totalPages}`;
+          prevBtn.disabled = currentPage <= 1;
+          nextBtn.disabled = currentPage >= totalPages;
+        } else {
+          pagination.classList.add('hidden');
+        }
+      } catch (err) {
+        failuresList.innerHTML = '<div class="text-center py-12 text-sm text-faded-red">خطا در بارگذاری</div>';
+      }
+    }
+
+    function getStatusLabel(status: string) {
+      const labels: Record<string, string> = {
+        pending: 'در انتظار',
+        approved: 'تایید شده',
+        rejected: 'رد شده',
+        archived: 'آرشیو',
+      };
+      return labels[status] || status;
+    }
+
+    function getCategoryLabel(category: string) {
+      const labels: Record<string, string> = {
+        work: 'کار', business: 'کسب‌وکار', education: 'تحصیل',
+        relationships: 'رابطه', friendship: 'دوستی', family: 'خانواده',
+        money: 'پول', creativity: 'خلاقیت', art: 'هنر',
+        technology: 'فناوری', health: 'سلامت', migration: 'مهاجرت',
+        identity: 'هویت', ambition: 'جاه‌طلبی', decisions: 'تصمیم',
+        rejection: 'رد شدن', other: 'دیگر',
+      };
+      return labels[category] || category;
+    }
+
+    // Global functions for inline handlers
+    (window as any).__approveFailure = async (id: string) => {
+      await fetch(`/api/admin/failures/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status: 'approved' }),
+      });
+      loadFailures();
+      loadStats();
+    };
+
+    (window as any).__rejectFailure = async (id: string) => {
+      await fetch(`/api/admin/failures/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status: 'rejected' }),
+      });
+      loadFailures();
+      loadStats();
+    };
+
+    (window as any).__archiveFailure = async (id: string) => {
+      await fetch(`/api/admin/failures/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status: 'archived' }),
+      });
+      loadFailures();
+      loadStats();
+    };
+
+    (window as any).__deleteFailure = async (id: string) => {
+      if (!confirm('آیا از حذف این شکست مطمئن هستید؟')) return;
+      await fetch(`/api/admin/failures/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      loadFailures();
+      loadStats();
+    };
+
+    // Event listeners
+    document.getElementById('logout-btn')!.addEventListener('click', () => {
+      localStorage.removeItem('admin_token');
+      window.location.href = '/admin/login';
+    });
+
+    document.getElementById('apply-filters')!.addEventListener('click', () => {
+      currentStatus = (document.getElementById('filter-status') as HTMLSelectElement).value;
+      currentCategory = (document.getElementById('filter-category') as HTMLSelectElement).value;
+      currentPage = 1;
+      loadFailures();
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        loadFailures();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      currentPage++;
+      loadFailures();
+    });
+
+    // Initial load
+    loadStats();
+    loadFailures();
+  </script>
+</BaseLayout>

@@ -1,0 +1,85 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { api, type Failure } from '@/lib/api';
+
+const query = Astro.url.searchParams.get('q') || '';
+
+let results: Failure[] = [];
+let error = '';
+
+if (query) {
+  try {
+    const res = await api.searchFailures(query);
+    results = res.data;
+  } catch (err: any) {
+    error = err.message;
+  }
+}
+---
+
+<BaseLayout title={`جستجو: ${query}`} description="جستجو در شکست‌ها">
+  <div class="min-h-screen bg-paper-50 paper-texture">
+    <!-- Header -->
+    <header class="border-b border-paper-200 bg-paper-50/80 backdrop-blur-sm">
+      <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="/" class="text-sm text-ink-500 hover:text-ink-700 transition-colors">
+          ← بازگشت به دیوار
+        </a>
+        <span class="text-sm font-medium text-ink-800">failure.ir</span>
+      </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 py-8">
+      <h1 class="text-lg text-ink-800 mb-2">جستجو</h1>
+      <p class="text-xs text-ink-400 mb-6">
+        کد شکست را وارد کنید. مثلاً: FAIL-000001
+      </p>
+
+      <!-- Search form -->
+      <form method="GET" action="/search" class="mb-8">
+        <div class="flex gap-2">
+          <input
+            type="text"
+            name="q"
+            value={query}
+            placeholder="کد شکست..."
+            class="input-quiet flex-1"
+          />
+          <button type="submit" class="btn-primary">جستجو</button>
+        </div>
+      </form>
+
+      <!-- Results -->
+      {error && (
+        <div class="p-4 bg-faded-red/10 border border-faded-red/30 text-sm text-faded-red">
+          {error}
+        </div>
+      )}
+
+      {query && !error && results.length === 0 && (
+        <div class="text-center py-12">
+          <p class="text-sm text-ink-400">چیزی پیدا نشد.</p>
+        </div>
+      )}
+
+      {results.length > 0 && (
+        <div class="space-y-2">
+          {results.map((failure) => (
+            <a
+              href={`/f/${failure.code}`}
+              class="block p-4 bg-paper-100 border border-paper-200 hover:bg-paper-200 transition-colors"
+            >
+              <div class="typewriter text-xs text-ink-400 mb-1">{failure.code}</div>
+              <div class="text-sm text-ink-700 mb-1">{failure.title}</div>
+              <div class="text-xs text-ink-400">
+                {failure.author.isAnonymous ? 'ناشناس' : failure.author.name}
+                {' · '}
+                {new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'short' }).format(new Date(failure.createdAt))}
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+    </main>
+  </div>
+</BaseLayout>

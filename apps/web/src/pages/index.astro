@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { Header } from '@/components/layout/Header.tsx';
+import { Footer } from '@/components/layout/Footer.tsx';
+import { FailureWall } from '@/components/wall/FailureWall.tsx';
+import { api } from '@/lib/api';
+---
+
+<BaseLayout title="دیوار شکست‌ها">
+  <div class="relative w-screen h-screen overflow-hidden">
+    <Header
+      client:load
+      onSearch={(query) => window.location.href = '/search?q=' + encodeURIComponent(query)}
+      onRandom={async () => {
+        try {
+          const res = await api.getRandomFailure();
+          if (res.data) window.location.href = '/f/' + res.data.code;
+        } catch (err) {
+          console.error('Failed to get random failure:', err);
+        }
+      }}
+    />
+    <FailureWall
+      client:load
+      onNoteClick={(code) => window.location.href = '/f/' + code}
+      onRandomClick={async () => {
+        try {
+          const res = await api.getRandomFailure();
+          if (res.data) window.location.href = '/f/' + res.data.code;
+        } catch (err) {
+          console.error('Failed to get random failure:', err);
+        }
+      }}
+    />
+    <Footer client:load />
+  </div>
+</BaseLayout>

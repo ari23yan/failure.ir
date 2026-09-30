@@ -1,0 +1,154 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { api, type Failure } from '@/lib/api';
+
+interface Props {
+  params: { code: string };
+}
+
+export async function getStaticPaths() {
+  return [];
+}
+
+const { code } = Astro.params;
+
+let failure: Failure | null = null;
+let notFound = false;
+
+try {
+  const res = await api.getFailure(code);
+  failure = res.data;
+} catch (err) {
+  notFound = true;
+}
+
+if (notFound) {
+  return Astro.redirect('/404');
+}
+
+const title = failure.title + ' — ' + failure.code;
+const description = failure.story.slice(0, 160);
+
+const categoryLabels: Record<string, string> = {
+  work: 'کار', business: 'کسب‌وکار', education: 'تحصیل',
+  relationships: 'رابطه', friendship: 'دوستی', family: 'خانواده',
+  money: 'پول', creativity: 'خلاقیت', art: 'هنر',
+  technology: 'فناوری', health: 'سلامت', migration: 'مهاجرت',
+  identity: 'هویت', ambition: 'جاه‌طلبی', decisions: 'تصمیم',
+  rejection: 'رد شدن', other: 'دیگر',
+};
+
+const categoryLabel = categoryLabels[failure.category] || failure.category;
+const formattedDate = new Intl.DateTimeFormat('fa-IR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+}).format(new Date(failure.createdAt));
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="min-h-screen bg-paper-50 paper-texture">
+    <!-- Header -->
+    <header class="border-b border-paper-200 bg-paper-50/80 backdrop-blur-sm sticky top-0 z-10">
+      <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="/" class="text-sm text-ink-500 hover:text-ink-700 transition-colors">
+          ← بازگشت به دیوار
+        </a>
+        <span class="typewriter text-xs text-ink-400">{failure.code}</span>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="max-w-2xl mx-auto px-4 py-8">
+      <!-- Note card -->
+      <article class="paper-note p-6 mb-6">
+        <!-- Pin decoration -->
+        <div class="flex justify-center mb-4">
+          <div class="w-3 h-3 rounded-full bg-gradient-to-br from-[#d4a574] to-[#8b6914] shadow-sm" />
+        </div>
+
+        <!-- Title -->
+        <h1 class="text-xl font-medium text-ink-800 text-center mb-4 leading-relaxed">
+          {failure.title}
+        </h1>
+
+        <!-- Story -->
+        <div class="text-ink-700 leading-loose text-sm whitespace-pre-wrap mb-6">
+          {failure.story}
+        </div>
+
+        <!-- Metadata -->
+        <div class="border-t border-paper-200 pt-4 space-y-2">
+          <div class="flex items-center justify-between text-xs text-ink-400">
+            <span>{failure.author.isAnonymous ? 'ناشناس' : failure.author.name}</span>
+            <span>{formattedDate}</span>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="archive-label">{categoryLabel}</span>
+            {failure.year && <span class="archive-label">{failure.year}</span>}
+            {failure.tags.map((tag) => (
+              <span key={tag} class="archive-label">#{tag}</span>
+            ))}
+          </div>
+
+          {failure.unresolvedStatus && (
+            <div class="text-xs text-ink-400 mt-2">
+              {failure.unresolvedStatus === 'unresolved' && 'هنوز حل نشده'}
+              {failure.unresolvedStatus === 'over' && 'تمام شده'}
+              {failure.unresolvedStatus === 'unknown' && 'هنوز نمی‌دانم'}
+            </div>
+          )}
+        </div>
+      </article>
+
+      <!-- Reactions -->
+      <div class="flex items-center justify-center gap-4 mb-6">
+        <button
+          class="flex items-center gap-1.5 text-xs text-ink-500 hover:text-ink-700 transition-colors"
+          onclick="window.__addReaction && window.__addReaction('{failure.code}', 'same')"
+        >
+          <span>همین حس را داشتم</span>
+          <span class="typewriter text-paper-400">{failure.reactions.same}</span>
+        </button>
+        <button
+          class="flex items-center gap-1.5 text-xs text-ink-500 hover:text-ink-700 transition-colors"
+          onclick="window.__addReaction && window.__addReaction('{failure.code}', 'unexpected')"
+        >
+          <span>این را انتظار نداشتم</span>
+          <span class="typewriter text-paper-400">{failure.reactions.unexpected}</span>
+        </button>
+        <button
+          class="flex items-center gap-1.5 text-xs text-ink-500 hover:text-ink-700 transition-colors"
+          onclick="window.__addReaction && window.__addReaction('{failure.code}', 'thankYou')"
+        >
+          <span>ممنون که نوشتی</span>
+          <span class="typewriter text-paper-400">{failure.reactions.thankYou}</span>
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center justify-center gap-3 mb-8">
+        <a href="/archive" class="btn-quiet text-xs">آرشیو</a>
+        <a href="/submit" class="btn-quiet text-xs">ثبت شکست</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.__addReaction = async function(code, type) {
+      try {
+        const res = await fetch('/api/failures/' + code + '/reactions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: type }),
+        });
+        if (res.ok) {
+          window.location.reload();
+        }
+      } catch (err) {
+        console.error('Failed to add reaction:', err);
+      }
+    };
+  </script>
+</BaseLayout>
