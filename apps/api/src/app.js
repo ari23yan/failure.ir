@@ -3,10 +3,12 @@ import helmet from 'helmet';
 import cors from 'cors';
 import env from './config/env.js';
 import { apiLimiter } from './middleware/rateLimit.js';
-import errorHandler from './middleware/errorHandler.js';
+import { errorHandler } from './middleware/errorHandler.js';
 import requestLogger from './utils/logger.js';
 import failuresRouter from './routes/failures.js';
 import adminRouter from './routes/admin.js';
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './config/swagger.js';
 
 const app = express();
 
@@ -19,9 +21,14 @@ app.use(
   })
 );
 
+console.log('[swagger] spec:', {
+  openapi: swaggerSpec.openapi,
+  paths: Object.keys(swaggerSpec.paths || {}),
+});
 // Body parsing
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Logging
 app.use(requestLogger);
