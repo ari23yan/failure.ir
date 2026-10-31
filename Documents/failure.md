@@ -623,9 +623,9 @@ Use the following technology stack.
 
 ## Frontend
 
-**Next**
+**React**
 
-Use Next as the primary frontend framework.
+Use react as the primary frontend framework.
 
 For highly interactive components, use an appropriate island architecture with:
 
@@ -971,7 +971,7 @@ Create a clean monorepo:
 failure-ir/
     apps/
     web/
-    Next application
+    react application
 
     api/
     Node.js + Express application
