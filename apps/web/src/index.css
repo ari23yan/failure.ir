@@ -36,13 +36,23 @@
 
 @layer base {
   :root {
+    --color-canvas: #f3f0e9;
+    --color-surface: #e9e5dc;
+    --color-paper: #fbf8f1;
+    --color-paper-blue: #e0e7e8;
+    --color-paper-rose: #eedfdb;
+    --color-paper-sage: #e1e7dd;
+    --color-paper-ochre: #efe8d5;
+    --color-ink: #292824;
+    --color-muted: #77746e;
+    --color-accent: #8c5f6d;
     font-family: 'Samim', 'SG Kara', 'Vazirmatn', 'Noto Sans Arabic', Tahoma, sans-serif;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color: #332f29;
-    background: #eeece6;
+    color: var(--color-ink);
+    background: var(--color-canvas);
   }
 
   html {
@@ -68,80 +78,10 @@
   select {
     -webkit-tap-highlight-color: transparent;
   }
-}
 
-@layer components {
-  .wall-viewport {
-    cursor: grab;
-    background-color: #eeece6;
-    background-image: radial-gradient(circle, rgba(92, 82, 66, 0.16) 0.75px, transparent 0.9px);
-    background-position: 7px 8px;
-    background-size: 25px 25px;
-  }
-
-  .wall-viewport:active {
-    cursor: grabbing;
-  }
-
-  .wall-world {
-    transform-origin: top left;
-  }
-
-  .note-card,
-  .detail-paper {
-    isolation: isolate;
-    border: 1px solid rgba(112, 100, 78, 0.2);
-    border-radius: 1px;
-    box-shadow: 0 7px 17px rgba(54, 45, 34, 0.13), 0 1px 2px rgba(54, 45, 34, 0.09);
-  }
-
-  .note-card {
-    padding: 22px 21px 18px;
-    rotate: var(--note-rotation, 0deg);
-    cursor: pointer;
-  }
-
-  .paper-cream {
-    background-color: #f7f2e7;
-    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent 58%);
-  }
-
-  .paper-blue {
-    background-color: #e8eeeb;
-    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 58%);
-  }
-
-  .paper-pink {
-    background-color: #f2e9e4;
-    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 58%);
-  }
-
-  .paper-green {
-    background-color: #eaeee4;
-    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 58%);
-  }
-
-  .paper-yellow {
-    background-color: #f3efdc;
-    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 58%);
-  }
-
-  .note-pin {
-    position: absolute;
-    z-index: 1;
-    top: -8px;
-    left: 50%;
-    width: 14px;
-    height: 14px;
-    border: 1px solid rgba(80, 53, 44, 0.32);
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #d9aaa0 0, #a76f64 38%, #794b43 100%);
-    box-shadow: 0 2px 2px rgba(39, 31, 25, 0.22);
-    transform: translateX(-50%);
-  }
-
-  .detail-paper {
-    border-radius: 1px;
+  ::selection {
+    color: var(--color-paper);
+    background: var(--color-accent);
   }
 }
 

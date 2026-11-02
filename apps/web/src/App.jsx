@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import logo from './assets/logo.png'
 
 const failures = [
   {
-    code: 'FAIL-000381',
+    code: 'شکست-۰۰۰۳۸۱',
     title: 'ایمیل را نفرستادم',
     story: 'نوشتمش، چند بار خواندمش و هر بار یک جمله را عوض کردم. سه سال بعد پاکش کردم؛ بی‌آن‌که فرستاده باشمش.',
     author: 'ناشناس',
@@ -14,7 +13,7 @@ const failures = [
     rotation: '-1.4deg',
   },
   {
-    code: 'FAIL-000382',
+    code: 'شکست-۰۰۰۳۸۲',
     title: 'شرکت یازده ماه دوام آورد',
     story: 'چهار ماه اسم انتخاب کردیم، سه ماه لوگو ساختیم و چهار ماه محصول را توسعه دادیم. کسی به آن احتیاجی نداشت.',
     author: 'م.',
@@ -25,7 +24,7 @@ const failures = [
     rotation: '1.1deg',
   },
   {
-    code: 'FAIL-000383',
+    code: 'شکست-۰۰۰۳۸۳',
     title: 'شش ماه زودتر رفتم',
     story: 'از کاری بیرون آمدم چون فکر می‌کردم بالاخره فهمیده‌ام چه می‌خواهم. نفهمیده بودم.',
     author: 'ناشناس',
@@ -36,7 +35,7 @@ const failures = [
     rotation: '1.8deg',
   },
   {
-    code: 'FAIL-000384',
+    code: 'شکست-۰۰۰۳۸۴',
     title: 'سه بار درخواست دادم',
     story: 'هر بار جواب رد آمد. بار سوم، دیگر حتی منتظر ایمیل نماندم؛ خودم پوشهٔ هرزنامه را هم نگاه نکردم.',
     author: 'ناشناس',
@@ -47,7 +46,7 @@ const failures = [
     rotation: '0.8deg',
   },
   {
-    code: 'FAIL-000385',
+    code: 'شکست-۰۰۰۳۸۵',
     title: 'قرار بود ازدواج کنیم',
     story: 'از قبل اسم بچه‌ها را انتخاب کرده بودیم. برای همین، وقتی تمام شد، حتی نمی‌دانستم برای کدام آینده عزاداری کنم.',
     author: 'ر.',
@@ -58,7 +57,7 @@ const failures = [
     rotation: '-0.7deg',
   },
   {
-    code: 'FAIL-000386',
+    code: 'شکست-۰۰۰۳۸۶',
     title: 'کلید را جا گذاشتم',
     story: 'پشت در ماندم و به همسایه گفتم خانهٔ خودم است. بعد یادم آمد هنوز قرارداد را امضا نکرده‌ام.',
     author: 'ناشناس',
@@ -69,7 +68,7 @@ const failures = [
     rotation: '1.5deg',
   },
   {
-    code: 'FAIL-000387',
+    code: 'شکست-۰۰۰۳۸۷',
     title: 'آن روز زنگ نزدم',
     story: 'شماره‌اش هنوز در گوشی‌ام هست. حالا دیگر بهانه‌ای برای تماس ندارم.',
     author: 'ناشناس',
@@ -80,7 +79,7 @@ const failures = [
     rotation: '-1.1deg',
   },
   {
-    code: 'FAIL-000388',
+    code: 'شکست-۰۰۰۳۸۸',
     title: 'فکر می‌کردم وقت هست',
     story: 'همیشه می‌گفتم هفتهٔ بعد. هفتهٔ بعد، آرام و بی‌سروصدا، تمام شد.',
     author: 'ن.',
@@ -91,7 +90,7 @@ const failures = [
     rotation: '0.9deg',
   },
   {
-    code: 'FAIL-000389',
+    code: 'شکست-۰۰۰۳۸۹',
     title: 'نقاشی را تمام نکردم',
     story: 'بوم هنوز روی زمین اتاق است. گاهی از رویش رد می‌شوم که یادم بماند یک چیزی نیمه‌کاره مانده.',
     author: 'ناشناس',
@@ -102,7 +101,7 @@ const failures = [
     rotation: '-1.7deg',
   },
   {
-    code: 'FAIL-000390',
+    code: 'شکست-۰۰۰۳۹۰',
     title: 'یک بلیت اضافه خریدم',
     story: 'برای کسی که قرار بود بیاید. قطار که راه افتاد، صندلی کناری خالی بود و من به پنجره نگاه می‌کردم.',
     author: 'ناشناس',
@@ -116,6 +115,7 @@ const failures = [
 
 const categories = ['همه', ...new Set(failures.map((failure) => failure.category))]
 const WORLD_CENTER = { x: 1800, y: 1300 }
+const toPersianDigits = (value) => String(value).replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])
 
 function Icon({ name, className = 'size-4' }) {
   const common = {
@@ -154,7 +154,7 @@ function Note({ failure, onOpen }) {
   return (
     <button
       type="button"
-      className={`note-card ${failure.tone} group absolute flex min-h-[222px] w-[258px] flex-col text-right transition duration-200 hover:z-10 hover:-translate-y-1 hover:shadow-[0_16px_28px_rgba(54,45,34,0.17)] focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#74634d]`}
+      className={`note-card ${failure.tone} group absolute flex min-h-[222px] w-[258px] flex-col text-right transition duration-200 hover:z-10 hover:-translate-y-1 focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4`}
       style={{
         left: `${failure.position.x + 800}px`,
         top: `${failure.position.y + 550}px`,
@@ -164,13 +164,13 @@ function Note({ failure, onOpen }) {
       aria-label={`باز کردن شکست ${failure.code}: ${failure.title}`}
     >
       <span className="note-pin" aria-hidden="true" />
-      <span className="mb-6 flex items-center justify-between gap-3 text-[10px] tracking-[0.12em] text-[#756e64]" dir="ltr">
+      <span className="note-overline">
         <span>{failure.code}</span>
-        <span className="size-1 rounded-full bg-[#9d6258]" />
+        <span className="note-index-mark" />
       </span>
-      <span className="mb-3 text-[17px] font-semibold leading-7 text-[#332f29]">{failure.title}</span>
-      <span className="line-clamp-3 text-[13px] leading-7 text-[#615b52]">{failure.story}</span>
-      <span className="mt-auto flex items-center justify-between gap-3 pt-5 text-[10px] text-[#857d72]">
+      <span className="note-title">{failure.title}</span>
+      <span className="note-story">{failure.story}</span>
+      <span className="note-footer">
         <span>{failure.category}</span>
         <span>{failure.author}</span>
       </span>
@@ -195,21 +195,21 @@ function FailureDialog({ failure, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#26231f]/35 px-4 py-6 backdrop-blur-[2px]"
+      className="dialog-backdrop fixed inset-0 z-50 flex items-center justify-center px-4 py-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
       role="presentation"
     >
-      <article className={`detail-paper ${failure.tone} relative w-full max-w-xl p-7 pt-12 shadow-[0_28px_80px_rgba(31,27,21,0.24)] sm:p-10 sm:pt-14`} role="dialog" aria-modal="true" aria-labelledby="failure-title">
+      <article className={`detail-paper ${failure.tone} relative w-full max-w-xl p-7 pt-12 sm:p-10 sm:pt-14`} role="dialog" aria-modal="true" aria-labelledby="failure-title">
         <span className="note-pin" aria-hidden="true" />
-        <button ref={closeRef} type="button" className="absolute left-4 top-4 rounded-full p-2 text-[#766e63] transition hover:bg-black/5 hover:text-[#332f29] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#74634d]" onClick={onClose} aria-label="بستن">
+        <button ref={closeRef} type="button" className="detail-close absolute left-4 top-4" onClick={onClose} aria-label="بستن">
           <Icon name="close" />
         </button>
-        <p className="mb-7 text-[11px] tracking-[0.15em] text-[#756e64]" dir="ltr">{failure.code}</p>
-        <h2 id="failure-title" className="mb-5 text-2xl font-semibold leading-relaxed text-[#332f29] sm:text-[28px]">{failure.title}</h2>
-        <p className="whitespace-pre-line text-[15px] leading-9 text-[#514b43]">{failure.story}</p>
-        <div className="mt-9 flex flex-wrap items-center justify-between gap-3 border-t border-[#847b6c]/20 pt-5 text-xs text-[#81786d]">
+        <p className="detail-code">{failure.code}</p>
+        <h2 id="failure-title" className="detail-title">{failure.title}</h2>
+        <p className="detail-story">{failure.story}</p>
+        <div className="detail-meta">
           <span>{failure.category} <span className="px-1">·</span> {failure.date}</span>
           <span>{failure.author}</span>
         </div>
@@ -305,81 +305,101 @@ function App() {
   }
 
   return (
-    <div dir="rtl" className="flex h-[100svh] min-h-[560px] flex-col overflow-hidden bg-[#eeece6] text-[#332f29]">
-      <header className="relative z-20 flex min-h-[88px] shrink-0 items-center justify-between gap-3 border-b border-[#d5d0c6] bg-[#f3f1eb] px-4 py-3 sm:px-6 lg:px-9">
-        <a href="#wall" dir="ltr" className="inline-flex size-14 shrink-0 items-center justify-center" aria-label="صفحهٔ اصلی failure.ir">
-          <img src={logo} alt="" className="size-14 shrink-0 object-cover brightness-0 opacity-80" />
+    <div dir="rtl" className="app-shell flex h-[100svh] min-h-[560px] flex-col overflow-hidden">
+      <header className="topbar relative z-20 flex shrink-0 items-center justify-between gap-3">
+        <a href="#wall" className="brand-lockup inline-flex shrink-0 items-center" aria-label="صفحهٔ اصلی">
+          <img src="/failure-logo.png" alt="" className="brand-logo" />
         </a>
-        <nav className="hidden text-[13px] text-[#39342d] md:block" aria-label="ناوبری اصلی">
-          <span aria-current="page">دیوار</span>
-        </nav>
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          <label className="flex h-9 w-[min(38vw,200px)] items-center gap-2 border-b border-[#c9c3b8] text-[#777064] focus-within:border-[#675c4d] sm:w-[190px]" aria-label="جست‌وجو در شکست‌ها">
+        <div className="topbar-context" aria-hidden="true">
+          <span>شکست / مجموعه</span>
+          <span className="topbar-rule" />
+          <span>دفتر ۰۱</span>
+        </div>
+        <div className="topbar-actions flex min-w-0 items-center gap-2 sm:gap-4">
+          <label className="search-control flex items-center gap-2" aria-label="جست‌وجو در شکست‌ها">
             <Icon name="search" className="size-[17px] shrink-0" />
             <input
-              className="min-w-0 flex-1 bg-transparent text-xs text-[#332f29] outline-none placeholder:text-[#9a9388]"
+              className="search-input min-w-0 flex-1 bg-transparent text-xs outline-none"
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="جست‌وجوی کد یا واژه"
+              placeholder="کد یا واژه"
             />
           </label>
-          <button type="button" onClick={openRandomFailure} className="inline-flex h-9 shrink-0 items-center gap-2 border border-[#bcb5a8] px-3 text-xs text-[#484239] transition hover:bg-[#e9e6de] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#74634d]" aria-label="نمایش یک شکست تصادفی">
+          <button type="button" onClick={openRandomFailure} className="shuffle-button inline-flex shrink-0 items-center gap-2" aria-label="نمایش یک شکست تصادفی">
             <Icon name="shuffle" className="size-[15px]" />
-            <span className="hidden sm:inline">یک یادداشت</span>
+            <span>تصادفی</span>
           </button>
         </div>
       </header>
 
-      <main id="wall" className="relative flex min-h-0 flex-1 flex-col">
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between px-4 pt-4 sm:px-6 sm:pt-5 lg:px-9">
-          <div className="pointer-events-auto">
-            <h1 className="text-sm font-medium text-[#484239]">یادداشت‌هایی که جایی نرفتند</h1>
-            <p className="mt-1 text-[11px] text-[#8b8479]">{visibleFailures.length} یادداشت از دیوار</p>
+      <main id="wall" className="wall-main relative flex min-h-0 flex-1 flex-col">
+        <section className="wall-intro flex shrink-0 items-end justify-between gap-6">
+          <div className="intro-title-group">
+            <p className="intro-kicker"><span className="kicker-line" /> نمایشگاه / ۰۱</p>
+            <h1 className="wall-title">یادداشت‌هایی که <em>جایی نرفتند</em></h1>
           </div>
-          <label className="pointer-events-auto flex h-8 items-center gap-2 border-b border-[#c9c3b8] bg-[#eeece6]/85 px-1 text-[11px] text-[#756e64]">
-            <span className="hidden sm:inline">دسته</span>
-            <select className="max-w-[110px] bg-transparent text-[11px] text-[#514b43] outline-none" value={category} onChange={(event) => setCategory(event.target.value)} aria-label="فیلتر بر اساس دسته">
-              {categories.map((item) => <option key={item} value={item}>{item === 'همه' ? 'همهٔ یادداشت‌ها' : item}</option>)}
-            </select>
-          </label>
-        </div>
+          <div className="intro-aside">
+            <p>روایت‌هایی از لحظه‌هایی که<br />در حاشیه‌ی زندگی جا ماندند.</p>
+            <div className="archive-count">
+              <span>{toPersianDigits(String(visibleFailures.length).padStart(2, '0'))}</span>
+              <small>/ {toPersianDigits(String(failures.length).padStart(2, '0'))} یادداشت</small>
+            </div>
+          </div>
+        </section>
 
-        <div
-          ref={viewportRef}
-          className="wall-viewport relative min-h-0 flex-1 touch-none overflow-hidden"
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={stopDragging}
-          onPointerCancel={stopDragging}
-          onWheel={handleWheel}
-          onDoubleClick={(event) => {
-            if (event.target.closest('button')) return
-            const bounds = event.currentTarget.getBoundingClientRect()
-            zoomAt(1.15, { x: event.clientX - bounds.left, y: event.clientY - bounds.top })
-          }}
-          role="region"
-          aria-label="دیوار یادداشت‌ها؛ برای حرکت، روی فضای خالی بکشید"
-        >
+        <section className="wall-stage relative min-h-0 flex-1" aria-label="آرشیو یادداشت‌ها">
+          <div className="wall-toolbar absolute inset-x-0 top-0 z-10 flex items-center justify-between">
+            <div className="wall-caption">
+              <span className="wall-status-dot" />
+              <span>دیوار / ۰۱</span>
+              <span className="caption-divider">/</span>
+              <span className="caption-muted">مجموعه‌ی ۰۱</span>
+            </div>
+            <label className="category-control flex items-center gap-2">
+              <span>نمایش</span>
+              <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="فیلتر بر اساس دسته">
+                {categories.map((item) => <option key={item} value={item}>{item === 'همه' ? 'همهٔ یادداشت‌ها' : item}</option>)}
+              </select>
+            </label>
+          </div>
+
           <div
-            className="wall-world absolute left-0 top-0 h-[2600px] w-[3600px]"
-            style={{ transform: `translate3d(${camera.x}px, ${camera.y}px, 0) scale(${camera.scale})` }}
+            ref={viewportRef}
+            className="wall-viewport absolute inset-x-0 bottom-0 touch-none overflow-hidden"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={stopDragging}
+            onPointerCancel={stopDragging}
+            onWheel={handleWheel}
+            onDoubleClick={(event) => {
+              if (event.target.closest('button')) return
+              const bounds = event.currentTarget.getBoundingClientRect()
+              zoomAt(1.15, { x: event.clientX - bounds.left, y: event.clientY - bounds.top })
+            }}
+            role="region"
+            aria-label="دیوار یادداشت‌ها؛ برای حرکت، روی فضای خالی بکشید"
           >
-            {visibleFailures.map((failure) => <Note key={failure.code} failure={failure} onOpen={setActiveFailure} />)}
+            <div
+              className="wall-world absolute left-0 top-0 h-[2600px] w-[3600px]"
+              style={{ transform: `translate3d(${camera.x}px, ${camera.y}px, 0) scale(${camera.scale})` }}
+            >
+              {visibleFailures.map((failure) => <Note key={failure.code} failure={failure} onOpen={setActiveFailure} />)}
+            </div>
+            {visibleFailures.length === 0 && (
+              <p className="empty-state pointer-events-none absolute inset-0 flex items-center justify-center px-8 text-center">یادداشتی با این عبارت پیدا نشد.</p>
+            )}
           </div>
-          {visibleFailures.length === 0 && (
-            <p className="pointer-events-none absolute inset-0 flex items-center justify-center px-8 text-center text-sm text-[#777064]">یادداشتی با این عبارت پیدا نشد.</p>
-          )}
-        </div>
 
-        <div className="pointer-events-none absolute bottom-4 left-4 z-10 flex items-center gap-2 sm:bottom-6 sm:left-6">
-          <div className="pointer-events-auto flex h-9 items-center border border-[#d0cbc0] bg-[#f3f1eb]/90 text-[#5c554b]">
-            <button type="button" className="grid size-9 place-items-center transition hover:bg-[#e8e4dc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#74634d]" onClick={() => zoomAt(1 / 1.12)} aria-label="کوچک‌نمایی"><Icon name="minus" /></button>
-            <span className="min-w-[42px] text-center text-[10px] tabular-nums" dir="ltr">{Math.round(camera.scale * 100)}%</span>
-            <button type="button" className="grid size-9 place-items-center transition hover:bg-[#e8e4dc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#74634d]" onClick={() => zoomAt(1.12)} aria-label="بزرگ‌نمایی"><Icon name="plus" /></button>
+          <div className="wall-controls pointer-events-none absolute bottom-4 left-3 z-10 flex items-center gap-2">
+            <div className="zoom-control pointer-events-auto flex items-center">
+              <button type="button" onClick={() => zoomAt(1 / 1.12)} aria-label="کوچک‌نمایی"><Icon name="minus" /></button>
+              <span>{toPersianDigits(Math.round(camera.scale * 100))}٪</span>
+              <button type="button" onClick={() => zoomAt(1.12)} aria-label="بزرگ‌نمایی"><Icon name="plus" /></button>
+            </div>
           </div>
-        </div>
-        <p className="pointer-events-none absolute bottom-6 right-5 z-10 hidden text-[10px] text-[#8b8479] sm:block lg:right-9">برای دیدن، یادداشتی را باز کنید <span className="px-1">·</span> برای گشتن، دیوار را بکشید</p>
+          <p className="wall-help pointer-events-none absolute bottom-5 right-3 z-10 hidden sm:block">یادداشتی را باز کنید <span>·</span> یا دیوار را بکشید</p>
+        </section>
       </main>
 
       <FailureDialog failure={activeFailure} onClose={() => setActiveFailure(null)} />
