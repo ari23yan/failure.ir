@@ -141,6 +141,9 @@ function Icon({ name, className = 'size-4' }) {
   if (name === 'plus') {
     return <svg {...common}><path d="M12 5v14M5 12h14" /></svg>
   }
+  if (name === 'reset') {
+    return <svg {...common}><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8" /><path d="M3 3v5h5" /></svg>
+  }
   if (name === 'close') {
     return <svg {...common}><path d="m18 6-12 12M6 6l12 12" /></svg>
   }
@@ -150,29 +153,28 @@ function Icon({ name, className = 'size-4' }) {
   return null
 }
 
-function Note({ failure, onOpen }) {
+function Note({ failure, index, onOpen }) {
+  const number = toPersianDigits(String(index + 1).padStart(2, '0'))
+
   return (
     <button
       type="button"
-      className={`note-card ${failure.tone} group absolute flex min-h-[222px] w-[258px] flex-col text-right transition duration-200 hover:z-10 hover:-translate-y-1 focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4`}
+      className={`map-node map-node-${index % 5} absolute flex items-center text-right transition duration-200 hover:z-10 focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4`}
       style={{
         left: `${failure.position.x + 800}px`,
         top: `${failure.position.y + 550}px`,
         '--note-rotation': failure.rotation,
       }}
       onClick={() => onOpen(failure)}
-      aria-label={`باز کردن شکست ${failure.code}: ${failure.title}`}
+      aria-label={`باز کردن یادداشت ${number}: ${failure.title}`}
     >
-      <span className="note-pin" aria-hidden="true" />
-      <span className="note-overline">
-        <span>{failure.code}</span>
-        <span className="note-index-mark" />
+      <span className="map-node-pin" aria-hidden="true">
+        <span>{number}</span>
       </span>
-      <span className="note-title">{failure.title}</span>
-      <span className="note-story">{failure.story}</span>
-      <span className="note-footer">
-        <span>{failure.category}</span>
-        <span>{failure.author}</span>
+      <span className="map-node-card">
+        <span className="map-node-code">{failure.code}</span>
+        <strong className="map-node-title">{failure.title}</strong>
+        <span className="map-node-meta"><span>{failure.category}</span><i /> <span>{failure.date}</span></span>
       </span>
     </button>
   )
@@ -221,10 +223,12 @@ function FailureDialog({ failure, onClose }) {
 function App() {
   const viewportRef = useRef(null)
   const dragRef = useRef(null)
+  const searchInputRef = useRef(null)
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 0.9 })
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('همه')
   const [activeFailure, setActiveFailure] = useState(null)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
     const updateCamera = () => {
@@ -250,7 +254,7 @@ function App() {
 
   const zoomAt = (factor, point) => {
     setCamera((current) => {
-      const scale = Math.min(1.25, Math.max(0.58, current.scale * factor))
+      const scale = Math.min(2, Math.max(0.35, current.scale * factor))
       const focus = point ?? {
         x: (viewportRef.current?.clientWidth ?? 0) / 2,
         y: (viewportRef.current?.clientHeight ?? 0) / 2,
@@ -258,6 +262,17 @@ function App() {
       const worldX = (focus.x - current.x) / current.scale
       const worldY = (focus.y - current.y) / current.scale
       return { x: focus.x - worldX * scale, y: focus.y - worldY * scale, scale }
+    })
+  }
+
+  const resetCamera = () => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    const scale = window.innerWidth < 640 ? 0.8 : 0.9
+    setCamera({
+      x: viewport.clientWidth / 2 - WORLD_CENTER.x * scale,
+      y: viewport.clientHeight / 2 - WORLD_CENTER.y * scale,
+      scale,
     })
   }
 
@@ -279,14 +294,17 @@ function App() {
     if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null
   }
 
+  const focusSearch = () => {
+    searchInputRef.current?.focus()
+    setMobileMenuOpen(false)
+  }
+
   const handleWheel = (event) => {
     event.preventDefault()
-    if (event.ctrlKey || event.metaKey) {
-      const bounds = event.currentTarget.getBoundingClientRect()
-      zoomAt(Math.exp(-event.deltaY * 0.002), { x: event.clientX - bounds.left, y: event.clientY - bounds.top })
-      return
-    }
-    setCamera((current) => ({ ...current, x: current.x - event.deltaX, y: current.y - event.deltaY }))
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const deltaY = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bounds.height : 1)
+    if (!deltaY) return
+    zoomAt(Math.exp(-deltaY * 0.0015), { x: event.clientX - bounds.left, y: event.clientY - bounds.top })
   }
 
   const openRandomFailure = () => {
@@ -298,68 +316,82 @@ function App() {
     if (viewport) {
       setCamera((current) => ({
         ...current,
-        x: viewport.clientWidth / 2 - (randomFailure.position.x + 800 + 129) * current.scale,
-        y: viewport.clientHeight / 2 - (randomFailure.position.y + 550 + 110) * current.scale,
+        x: viewport.clientWidth / 2 - (randomFailure.position.x + 800) * current.scale,
+        y: viewport.clientHeight / 2 - (randomFailure.position.y + 550) * current.scale,
       }))
     }
   }
 
   return (
-    <div dir="rtl" className="app-shell flex h-[100svh] min-h-[560px] flex-col overflow-hidden">
+    <div dir="rtl" className="app-shell flex h-[100svh] min-h-[600px] flex-col overflow-hidden">
       <header className="topbar relative z-20 flex shrink-0 items-center justify-between gap-3">
-        <a href="#wall" className="brand-lockup inline-flex shrink-0 items-center" aria-label="صفحهٔ اصلی">
-          <img src="/failure-logo.png" alt="" className="brand-logo" />
+        <a href="#wall" className="brand-lockup inline-flex shrink-0 items-center" aria-label="صفحهٔ اصلی شکست">
+          <img className="brand-logo" src="/failure-logo.png" alt="" aria-hidden="true" draggable="false" />
+          <span className="brand-name">شکست</span>
         </a>
-        <div className="topbar-context" aria-hidden="true">
-          <span>شکست / مجموعه</span>
-          <span className="topbar-rule" />
-          <span>دفتر ۰۱</span>
-        </div>
+        <nav id="site-navigation" className={`site-nav${mobileMenuOpen ? ' is-open' : ''}`} aria-label="منوی اصلی">
+          <a className="site-nav-link is-current" href="#wall" aria-current="page" onClick={() => setMobileMenuOpen(false)}>دیوار</a>
+          <a className="site-nav-link" href="/submit" onClick={() => setMobileMenuOpen(false)}>ثبت شکست</a>
+          <button type="button" className="site-nav-link" onClick={focusSearch}>جست‌وجو</button>
+          <a className="site-nav-link" href="/about" onClick={() => setMobileMenuOpen(false)}>درباره</a>
+        </nav>
+        <button
+          type="button"
+          className="mobile-menu-trigger"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="site-navigation"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          <span aria-hidden="true"><i /><i /><i /></span>
+          منو
+        </button>
         <div className="topbar-actions flex min-w-0 items-center gap-2 sm:gap-4">
           <label className="search-control flex items-center gap-2" aria-label="جست‌وجو در شکست‌ها">
             <Icon name="search" className="size-[17px] shrink-0" />
             <input
+              ref={searchInputRef}
+              id="search"
               className="search-input min-w-0 flex-1 bg-transparent text-xs outline-none"
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="کد یا واژه"
+              placeholder="جست‌وجو در نقشه"
             />
           </label>
           <button type="button" onClick={openRandomFailure} className="shuffle-button inline-flex shrink-0 items-center gap-2" aria-label="نمایش یک شکست تصادفی">
             <Icon name="shuffle" className="size-[15px]" />
-            <span>تصادفی</span>
+            <span>شکست تصادفی</span>
           </button>
         </div>
       </header>
 
-      <main id="wall" className="wall-main relative flex min-h-0 flex-1 flex-col">
+      <main id="wall" className="map-main relative flex min-h-0 flex-1 flex-col">
         <section className="wall-intro flex shrink-0 items-end justify-between gap-6">
           <div className="intro-title-group">
-            <p className="intro-kicker"><span className="kicker-line" /> نمایشگاه / ۰۱</p>
-            <h1 className="wall-title">یادداشت‌هایی که <em>جایی نرفتند</em></h1>
-          </div>
+            <p className="intro-kicker"><span className="kicker-line" /> اطلسِ شکست / شمارهٔ ۰۱</p>
+            <h1 className="wall-title">
+              هر شکست، <em>روایتی برای گفتن دارد</em>
+            </h1>          </div>
           <div className="intro-aside">
-            <p>روایت‌هایی از لحظه‌هایی که<br />در حاشیه‌ی زندگی جا ماندند.</p>
-            <div className="archive-count">
+            <div className="archive-count" aria-live="polite" aria-atomic="true">
               <span>{toPersianDigits(String(visibleFailures.length).padStart(2, '0'))}</span>
-              <small>/ {toPersianDigits(String(failures.length).padStart(2, '0'))} یادداشت</small>
+              <small>/ {toPersianDigits(String(failures.length).padStart(2, '0'))}</small>
             </div>
           </div>
         </section>
 
-        <section className="wall-stage relative min-h-0 flex-1" aria-label="آرشیو یادداشت‌ها">
+        <section className="wall-stage relative min-h-0 flex-1" aria-label="نقشهٔ شکست‌ها">
           <div className="wall-toolbar absolute inset-x-0 top-0 z-10 flex items-center justify-between">
             <div className="wall-caption">
-              <span className="wall-status-dot" />
-              <span>دیوار / ۰۱</span>
+              <span className="wall-status-dot" aria-hidden="true" />
+              <span className="map-caption-title">نقشهٔ شکستها</span>
               <span className="caption-divider">/</span>
-              <span className="caption-muted">مجموعه‌ی ۰۱</span>
+              <span className="caption-muted">هر نشان، یک یادداشت</span>
             </div>
             <label className="category-control flex items-center gap-2">
-              <span>نمایش</span>
-              <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="فیلتر بر اساس دسته">
-                {categories.map((item) => <option key={item} value={item}>{item === 'همه' ? 'همهٔ یادداشت‌ها' : item}</option>)}
+              <span>دسته‌ها</span>
+              <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="فیلتر شکستها بر اساس دسته">
+                {categories.map((item) => <option key={item} value={item}>{item === 'همه' ? 'همهٔ شکستها' : item}</option>)}
               </select>
             </label>
           </div>
@@ -372,22 +404,34 @@ function App() {
             onPointerUp={stopDragging}
             onPointerCancel={stopDragging}
             onWheel={handleWheel}
+            onDragStart={(event) => event.preventDefault()}
             onDoubleClick={(event) => {
               if (event.target.closest('button')) return
               const bounds = event.currentTarget.getBoundingClientRect()
               zoomAt(1.15, { x: event.clientX - bounds.left, y: event.clientY - bounds.top })
             }}
             role="region"
-            aria-label="دیوار یادداشت‌ها؛ برای حرکت، روی فضای خالی بکشید"
+            aria-label="نقشهٔ تعاملی شکست‌ها؛ برای جابه‌جایی بکشید و برای بزرگ‌نمایی از چرخ ماوس استفاده کنید"
           >
             <div
-              className="wall-world absolute left-0 top-0 h-[2600px] w-[3600px]"
+              className="wall-world map-world absolute left-0 top-0 h-[2600px] w-[3600px]"
               style={{ transform: `translate3d(${camera.x}px, ${camera.y}px, 0) scale(${camera.scale})` }}
             >
-              {visibleFailures.map((failure) => <Note key={failure.code} failure={failure} onOpen={setActiveFailure} />)}
+              <svg className="map-route-network absolute left-0 top-0 pointer-events-none" width="3600" height="2600" viewBox="0 0 3600 2600" aria-hidden="true">
+                <path className="route-line" d="M970 1500 C1080 1350 1000 1230 1160 1110 S1350 1080 1535 1200 S1680 1370 1820 1560 S2070 1510 2230 1450" />
+                <path className="route-line" d="M1370 730 C1460 760 1570 830 1700 800 S1900 680 2030 720" />
+                <path className="route-line" d="M1160 1110 C1280 960 1460 900 1700 800 C1800 890 1840 1030 1930 1150" />
+                <path className="route-line" d="M1535 1200 C1510 1360 1460 1490 1420 1600 M1930 1150 C1920 1290 1880 1430 1820 1560" />
+              </svg>
+              {visibleFailures.map((failure) => <Note key={failure.code} failure={failure} index={failures.indexOf(failure)} onOpen={setActiveFailure} />)}
             </div>
             {visibleFailures.length === 0 && (
-              <p className="empty-state pointer-events-none absolute inset-0 flex items-center justify-center px-8 text-center">یادداشتی با این عبارت پیدا نشد.</p>
+              <div className="empty-state pointer-events-none absolute inset-0 px-8 text-center">
+                <p>چیزی با این عبارت روی نقشه پیدا نشد.</p>
+                <button type="button" className="empty-reset" onClick={() => { setQuery(''); setCategory('همه') }}>
+                  پاک‌کردن جست‌وجو و فیلتر
+                </button>
+              </div>
             )}
           </div>
 
@@ -397,8 +441,11 @@ function App() {
               <span>{toPersianDigits(Math.round(camera.scale * 100))}٪</span>
               <button type="button" onClick={() => zoomAt(1.12)} aria-label="بزرگ‌نمایی"><Icon name="plus" /></button>
             </div>
+            <button type="button" className="view-reset pointer-events-auto" onClick={resetCamera} aria-label="بازگشت به نمای اولیه">
+              <Icon name="reset" />
+            </button>
           </div>
-          <p className="wall-help pointer-events-none absolute bottom-5 right-3 z-10 hidden sm:block">یادداشتی را باز کنید <span>·</span> یا دیوار را بکشید</p>
+          <p className="wall-help pointer-events-none absolute bottom-5 right-3 z-10 hidden sm:block">کشیدن: جابه‌جایی <span>·</span> اسکرول: زوم <span>·</span> کلیک: یادداشت</p>
         </section>
       </main>
 

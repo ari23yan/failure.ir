@@ -36,16 +36,16 @@
 
 @layer base {
   :root {
-    --color-canvas: #f3f0e9;
-    --color-surface: #e9e5dc;
-    --color-paper: #fbf8f1;
-    --color-paper-blue: #e0e7e8;
-    --color-paper-rose: #eedfdb;
-    --color-paper-sage: #e1e7dd;
-    --color-paper-ochre: #efe8d5;
-    --color-ink: #292824;
-    --color-muted: #77746e;
-    --color-accent: #8c5f6d;
+    --color-canvas: #141414;
+    --color-surface: #202020;
+    --color-paper: #e3e3e3;
+    --color-paper-blue: #d1d1d1;
+    --color-paper-rose: #ebebeb;
+    --color-paper-sage: #c7c7c7;
+    --color-paper-ochre: #dadada;
+    --color-ink: #f1f1f1;
+    --color-muted: #a0a0a0;
+    --color-accent: #ffffff;
     font-family: 'Samim', 'SG Kara', 'Vazirmatn', 'Noto Sans Arabic', Tahoma, sans-serif;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
