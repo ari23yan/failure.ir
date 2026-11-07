@@ -5,7 +5,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Samim', 'SG Kara', 'Vazirmatn', 'Noto Sans Arabic', 'Tahoma', 'sans-serif'],
-        kara: ['SG Kara', 'Vazirmatn', 'Noto Sans Arabic', 'Tahoma', 'sans-serif'],
+        kara: ['SG Kara', 'Samim', 'Vazirmatn', 'Noto Sans Arabic', 'Tahoma', 'serif'],
         mono: ['ui-monospace', 'Consolas', 'monospace'],
       },
     },
