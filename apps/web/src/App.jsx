@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import AboutPage from './AboutPage.jsx'
+import Brand from './Brand.jsx'
 
-const failures = [
+const curatedFailures = [
   {
     code: 'شکست-۰۰۰۳۸۱',
     title: 'ایمیل را نفرستادم',
@@ -113,8 +115,162 @@ const failures = [
   },
 ]
 
+const sampleFailures = [
+  { title: 'برای مصاحبه آماده نبودم', story: 'همهٔ جواب‌ها را از قبل حفظ کرده بودم. وقتی پرسیدند خودت چه فکر می‌کنی، چیزی یادم نیامد.', category: 'کار', date: '۱۴۰۱' },
+  { title: 'یک سال دیگر هم ماندم', story: 'هر ماه می‌گفتم ماه بعد تصمیم می‌گیرم. وقتی رفتم، دیگر چیزی از آن سال برایم نمانده بود.', category: 'تصمیم‌ها', date: '۱۳۹۹' },
+  { title: 'به دوستم جواب ندادم', story: 'پیامش را دیدم و گفتم بعداً جواب می‌دهم. بعداً آن‌قدر طول کشید که دیگر نمی‌دانستم چه بنویسم.', category: 'دوستی', date: '۱۴۰۰' },
+  { title: 'پس‌اندازم را خرج کردم', story: 'پولی را که برای روز مبادا کنار گذاشته بودم، خرج چیزی کردم که حتی یک ماه هم دنبالش نکردم.', category: 'پول', date: '۱۴۰۲' },
+  { title: 'درخواست مرخصی ندادم', story: 'می‌ترسیدم فکر کنند به کارم اهمیت نمی‌دهم. آن روزی که لازم داشتم، پشت میزم ماندم و چیزی از کارم پیش نرفت.', category: 'کار', date: '۱۴۰۱' },
+  { title: 'مغازه را زود باز کردم', story: 'فکر می‌کردم اگر در را بالا بزنم، مشتری‌ها خودشان پیدایشان می‌شود. بیشتر روزها فقط صدای ساعت را می‌شنیدم.', category: 'کسب‌وکار', date: '۱۳۹۸' },
+  { title: 'برای عذرخواهی دیر شد', story: 'می‌دانستم اشتباه کردم. هر روز جملهٔ عذرخواهی را در ذهنم بهتر می‌کردم تا دیگر فرصتی برای گفتنش نماند.', category: 'رابطه', date: '۱۳۹۷' },
+  { title: 'کلاس را نیمه‌کاره رها کردم', story: 'ثبت‌نام کردم چون دوست داشتم شبیه آدمی باشم که آن کار را بلد است. تمرین‌ها را هیچ‌وقت شروع نکردم.', category: 'تحصیل', date: '۱۴۰۳' },
+  { title: 'برای خانه دیر اقدام کردم', story: 'فکر می‌کردم هنوز وقت هست. وقتی بالاخره زنگ زدم، خانه‌ای که هر روز از جلویش رد می‌شدم اجاره رفته بود.', category: 'تصمیم‌ها', date: '۱۴۰۰' },
+  { title: 'غذای مهمانی سوخت', story: 'همه گفتند اشکالی ندارد و سفارش دادند. من تا آخر شب به قابلمهٔ سیاه‌شده نگاه می‌کردم.', category: 'روزمره', date: '۱۴۰۲' },
+  { title: 'استعفایم را پس گرفتم', story: 'نامه را فرستادم و همان روز از ترس پیام دادم که منظورم جدی نبود. چند ماه دیگر ماندم و هر روز پشیمان شدم.', category: 'کار', date: '۱۳۹۹' },
+  { title: 'قولی دادم که نمی‌توانستم نگه دارم', story: 'برای اینکه کسی را ناامید نکنم گفتم حتماً می‌رسم. آخرش هم دیر کردم و هم مجبور شدم توضیح بدهم.', category: 'خانواده', date: '۱۴۰۱' },
+  { title: 'درخواست بورسیه را نفرستادم', story: 'فرم را کامل کردم، اما مدام دنبال مدرک دیگری می‌گشتم که درخواست کامل‌تر شود. مهلت تمام شد.', category: 'تحصیل', date: '۱۳۹۸' },
+  { title: 'دوچرخه را همان‌جا جا گذاشتم', story: 'قفل را نبسته بودم. برگشتم و فقط زنجیری دیدم که به میله وصل بود؛ دوچرخه دیگر نبود.', category: 'روزمره', date: '۱۴۰۰' },
+  { title: 'همکاری‌مان را زود شروع کردیم', story: 'دوستی‌مان را با یک قرارداد نصفه‌نیمه قاطی کردیم. وقتی کار تمام شد، دیگر نه پروژه‌ای مانده بود نه دوستی قبلی.', category: 'کسب‌وکار', date: '۱۳۹۷' },
+  { title: 'برای مهاجرت عجله کردم', story: 'فکر می‌کردم با عوض‌کردن شهر همه‌چیز از نو شروع می‌شود. فقط آدرس عوض شد و دلتنگی هم با من آمد.', category: 'مهاجرت', date: '۱۴۰۲' },
+  { title: 'در جلسه حرفی نزدم', story: 'ایده‌ام را روی کاغذ نوشته بودم. منتظر ماندم کسی دیگر اول بگوید؛ جلسه تمام شد و موضوع عوض شد.', category: 'کار', date: '۱۴۰۱' },
+  { title: 'چمدان را نبستم', story: 'می‌دانستم صبح زود حرکت داریم. تا شب دنبال کارهای دیگر رفتم و قطار را از دست دادم.', category: 'روزمره', date: '۱۳۹۶' },
+  { title: 'پیام آخر را پاک کردم', story: 'نوشتم که دلم تنگ شده. چند دقیقه به صفحه نگاه کردم و پیش از فرستادن، همه‌چیز را پاک کردم.', category: 'رابطه', date: '۱۴۰۰' },
+  { title: 'پروژه را به‌موقع تحویل ندادم', story: 'هر بار فکر می‌کردم یک شب دیگر کافی است. شب آخر فایل باز نشد و چیزی برای فرستادن نداشتم.', category: 'کار', date: '۱۴۰۳' },
+  { title: 'کتابخانه را ترک کردم', story: 'کتاب‌ها را پس دادم چون از جریمه خسته شده بودم. فصل آخر را هنوز نخوانده بودم.', category: 'تحصیل', date: '۱۳۹۵' },
+  { title: 'با خانواده تماس نگرفتم', story: 'تماس را عقب انداختم تا حال بهتری داشته باشم. وقتی زنگ زدم، همهٔ حرف‌های ساده‌ای که می‌خواستم بپرسم عوض شده بود.', category: 'خانواده', date: '۱۳۹۹' },
+  { title: 'کارم را برای بعد گذاشتم', story: 'فهرست کارهایم را مرتب کردم، رنگی کردم و دوباره نوشتم. تنها چیزی که مرتب نشد، خود کارها بود.', category: 'تصمیم‌ها', date: '۱۴۰۲' },
+  { title: 'برای نمایشگاه آماده نشدم', story: 'اثرهایم را انتخاب کرده بودم، اما هیچ‌وقت برای ثبت‌نام اقدام نکردم. تاریخ نمایشگاه را از ویترین دیدم.', category: 'هنر', date: '۱۴۰۱' },
+  { title: 'رمز فایل را یادم رفت', story: 'نسخهٔ نهایی را ذخیره کردم و مطمئن بودم رمز را به خاطر می‌سپارم. حالا هم فایل هست و هم من، پشت یک صفحهٔ قفل‌شده.', category: 'فناوری', date: '۱۴۰۰' },
+  { title: 'به پزشک زنگ نزدم', story: 'گفتم اگر بهتر نشدم وقت می‌گیرم. بهتر نشدم، اما باز هم هفتهٔ بعد را انتخاب کردم.', category: 'سلامت', date: '۱۴۰۲' },
+  { title: 'پیشنهاد را نخوانده رد کردم', story: 'فکر کردم می‌دانم قرار است چه بگویند. جواب نه دادم و بعد فهمیدم حتی سؤال را درست نشنیده بودم.', category: 'رد شدن', date: '۱۳۹۸' },
+  { title: 'دوربین را با خودم نبردم', story: 'گفتم لحظه را با چشم‌هایم به خاطر می‌سپارم. حالا جز همان چند ثانیه، چیزی از آن سفر در عکس‌ها نیست.', category: 'تصمیم‌ها', date: '۱۳۹۷' },
+  { title: 'گیاه را فراموش کردم', story: 'هر بار که از کنارش می‌گذشتم می‌گفتم بعد از این کار آبش می‌دهم. برگ آخرش را صبح یکشنبه دیدم.', category: 'روزمره', date: '۱۴۰۳' },
+  { title: 'پول قرض را پس ندادم', story: 'قرار بود آخر ماه برگردانم. بعد از چند ماه، دیگر حرفی از پول نزدیم و سلام‌وعلیکمان هم کم شد.', category: 'پول', date: '۱۳۹۶' },
+  { title: 'نامم را در فهرست ننوشتم', story: 'فرصت داوطلب‌شدن بود و من کار را بلد بودم. منتظر ماندم کسی دعوتم کند.', category: 'هویت', date: '۱۴۰۱' },
+  { title: 'جشن را زود ترک کردم', story: 'فکر کردم کسی متوجه نمی‌شود. دوستم بعداً گفت تمام شب منتظر بود یک بار دیگر برگردم.', category: 'دوستی', date: '۱۳۹۸' },
+  { title: 'دست‌نوشته را پاره کردم', story: 'از یک جمله خوشم نیامد و فکر کردم همه‌اش خراب است. بعد از پاره‌کردنش فهمیدم بقیه‌اش را دوست داشتم.', category: 'خلاقیت', date: '۱۳۹۹' },
+  { title: 'در مسابقه ثبت‌نام نکردم', story: 'به خودم گفتم هنوز آماده نیستم. نتیجه‌ها که آمد، اسم کسی را دیدم که از من کمتر تمرین کرده بود.', category: 'هنر', date: '۱۴۰۰' },
+  { title: 'دوست قدیمی را نشناختم', story: 'در خیابان از کنارم رد شد و من سرم را برنگرداندم. بعد فهمیدم منتظر بوده صدایش کنم.', category: 'دوستی', date: '۱۳۹۵' },
+  { title: 'حرفم را پس گرفتم', story: 'گفتم ناراحت نشده‌ام تا بحث تمام شود. بحث تمام شد، اما ناراحتی ماند.', category: 'خانواده', date: '۱۴۰۲' },
+  { title: 'سفر را یک روز عقب انداختم', story: 'فکر کردم هوا بهتر می‌شود. روز بعد همان باران بود و فرصتی که برای دیدن شهر داشتم از دست رفت.', category: 'مهاجرت', date: '۱۳۹۷' },
+  { title: 'نقشه را اشتباه خواندم', story: 'از همه مطمئن‌تر مسیر را نشان دادم. نیم ساعت بعد کنار جاده ایستاده بودیم و تابلوها را دوباره می‌خواندیم.', category: 'روزمره', date: '۱۴۰۱' },
+  { title: 'برای خودم وقت نگذاشتم', story: 'همهٔ کارها را انجام دادم و همه را راضی نگه داشتم. آخر هفته که رسید، دیگر نمی‌دانستم خودم چه می‌خواستم.', category: 'سلامت', date: '۱۴۰۳' },
+  { title: 'سؤال را نپرسیدم', story: 'پاسخ را نمی‌دانستم و می‌ترسیدم تنها کسی باشم که نمی‌فهمد. بعداً فهمیدم چند نفر دیگر هم همان سؤال را داشتند.', category: 'تحصیل', date: '۱۳۹۶' },
+]
+
+const sampleTones = ['paper-cream', 'paper-blue', 'paper-pink', 'paper-green', 'paper-yellow']
+const sampleFailuresWithPositions = sampleFailures.map((failure, index) => ({
+  ...failure,
+  code: `شکست-${String(391 + index).padStart(6, '0').replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])}`,
+  author: 'نمونهٔ آزمایشی',
+  tone: sampleTones[index % sampleTones.length],
+  rotation: `${((index % 5) - 2) * 0.6}deg`,
+}))
+
+const failuresToPlace = [...curatedFailures, ...sampleFailuresWithPositions]
+const positions = []
+let positionSeed = 0x5eed
+const randomPositionValue = () => {
+  positionSeed = (positionSeed * 1664525 + 1013904223) >>> 0
+  return positionSeed / 4294967296
+}
+const randomNormalValue = () => {
+  const first = Math.max(randomPositionValue(), Number.EPSILON)
+  return Math.sqrt(-2 * Math.log(first)) * Math.cos(2 * Math.PI * randomPositionValue())
+}
+const layoutClusters = [
+  { weight: 0.15, x: -220, y: -40, spreadX: 250, spreadY: 175 },
+  { weight: 0.16, x: 420, y: 390, spreadX: 330, spreadY: 230 },
+  { weight: 0.16, x: 1120, y: 1080, spreadX: 320, spreadY: 270 },
+  { weight: 0.14, x: 2250, y: 300, spreadX: 330, spreadY: 215 },
+  { weight: 0.14, x: 2650, y: 900, spreadX: 270, spreadY: 270 },
+  { weight: 0.13, x: 1200, y: 1660, spreadX: 340, spreadY: 230 },
+  { weight: 0.12, x: 2350, y: 1620, spreadX: 310, spreadY: 240 },
+]
+
+for (let index = 0; index < failuresToPlace.length; index += 1) {
+  let position
+  let attempts = 0
+  let clusterRoll
+  do {
+    clusterRoll = randomPositionValue()
+    if (randomPositionValue() < 0.12) {
+      position = {
+        x: -450 + randomPositionValue() * 3950,
+        y: -100 + randomPositionValue() * 1800,
+      }
+    } else {
+      const cluster = layoutClusters.find((item, clusterIndex) => (
+        clusterRoll < layoutClusters.slice(0, clusterIndex + 1).reduce((total, current) => total + current.weight, 0)
+      )) ?? layoutClusters[layoutClusters.length - 1]
+      position = {
+        x: cluster.x + randomNormalValue() * cluster.spreadX,
+        y: cluster.y + randomNormalValue() * cluster.spreadY,
+      }
+    }
+    position.x = Math.min(3500, Math.max(-450, position.x))
+    position.y = Math.min(1700, Math.max(-100, position.y))
+    attempts += 1
+  } while (
+    attempts < 1000 &&
+    positions.some((placed) => Math.abs(placed.x - position.x) < 48 && Math.abs(placed.y - position.y) < 48)
+  )
+  positions.push(position)
+}
+
+const failures = failuresToPlace.map((failure, index) => ({ ...failure, position: positions[index] }))
+
+const failureThreads = (() => {
+  const connected = new Set([0])
+  const edges = []
+
+  while (connected.size < failures.length) {
+    let shortestEdge = null
+    let shortestDistance = Infinity
+
+    for (const from of connected) {
+      for (let to = 0; to < failures.length; to += 1) {
+        if (connected.has(to)) continue
+        const fromPosition = failures[from].position
+        const toPosition = failures[to].position
+        const deltaX = fromPosition.x - toPosition.x
+        const deltaY = fromPosition.y - toPosition.y
+        const distance = deltaX * deltaX + deltaY * deltaY
+        if (distance < shortestDistance) {
+          shortestDistance = distance
+          shortestEdge = { from, to }
+        }
+      }
+    }
+
+    if (!shortestEdge) break
+    connected.add(shortestEdge.to)
+    edges.push(shortestEdge)
+  }
+
+  return edges.map(({ from, to }, index) => {
+    const fromPosition = failures[from].position
+    const toPosition = failures[to].position
+    const startX = fromPosition.x + 781
+    const startY = fromPosition.y + 550
+    const endX = toPosition.x + 781
+    const endY = toPosition.y + 550
+    const deltaX = endX - startX
+    const deltaY = endY - startY
+    const length = Math.max(1, Math.hypot(deltaX, deltaY))
+    const curve = ((index % 5) - 2) * 18
+    const controlX = (startX + endX) / 2 - (deltaY / length) * curve
+    const controlY = (startY + endY) / 2 + (deltaX / length) * curve
+
+    return {
+      id: `${from}-${to}`,
+      path: `M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${endY}`,
+    }
+  })
+})()
+
 const categories = ['همه', ...new Set(failures.map((failure) => failure.category))]
-const WORLD_CENTER = { x: 1800, y: 1300 }
+const WORLD_CENTER = { x: 2200, y: 1300 }
 const toPersianDigits = (value) => String(value).replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])
 
 function Icon({ name, className = 'size-4' }) {
@@ -232,7 +388,7 @@ function FailureDialog({ failure, onClose }) {
   )
 }
 
-function App() {
+function WallPage() {
   const viewportRef = useRef(null)
   const dragRef = useRef(null)
   const searchInputRef = useRef(null)
@@ -337,11 +493,7 @@ function App() {
   return (
     <div dir="rtl" className="flex h-[100svh] min-h-[600px] flex-col overflow-hidden bg-[#141414] font-sans text-[#f1f1f1] [font-synthesis:none] [-moz-osx-font-smoothing:grayscale] [-webkit-font-smoothing:antialiased] [text-rendering:optimizeLegibility] selection:bg-white selection:text-[#e3e3e3] motion-reduce:[&_*]:animate-none motion-reduce:[&_*]:scroll-auto motion-reduce:[&_*]:transition-none">
       <header className="relative z-20 flex min-h-[76px] shrink-0 items-center justify-between gap-3 border-b border-[#353535] bg-[linear-gradient(180deg,#222_0%,#1a1a1a_100%)] px-[clamp(18px,4.5vw,68px)] text-white max-[700px]:min-h-[68px] max-[700px]:px-[15px] max-[390px]:gap-[2px] max-[390px]:px-[11px]">
-        <a href="#wall" className="inline-flex shrink-0 items-center gap-3 text-inherit no-underline max-[700px]:gap-2 max-[390px]:gap-[6px]" aria-label="صفحهٔ اصلی شکست">
-          <img className="block h-16 w-12 flex-none object-contain max-[700px]:h-[52px] max-[700px]:w-[39px] max-[390px]:h-11 max-[390px]:w-8" src="/failure-logo.png" alt="" aria-hidden="true" draggable="false" />
-          <span className="text-[18px] font-bold tracking-[-0.03em] text-[#f1f1f1] max-[700px]:text-base max-[390px]:text-[15px]">شکست</span>
-          <span className="text-[18px] font-bold tracking-[-0.03em] text-[#f1f1f1] max-[700px]:text-base max-[390px]:text-[15px]">failure.ir</span>
-        </a>
+        <Brand href="#wall" label="صفحهٔ اصلی شکست" />
         <nav id="site-navigation" className={`absolute left-1/2 flex -translate-x-1/2 items-center gap-[clamp(14px,2vw,30px)] max-[850px]:absolute max-[850px]:left-[15px] max-[850px]:right-[15px] max-[850px]:top-[calc(100%_+_8px)] max-[850px]:z-30 max-[850px]:hidden max-[850px]:translate-x-0 max-[850px]:flex-col max-[850px]:items-stretch max-[850px]:gap-0 max-[850px]:border max-[850px]:border-[#414141] max-[850px]:bg-[#1b1b1b] max-[850px]:p-[7px_12px] max-[850px]:shadow-[0_12px_28px_rgba(0,0,0,0.42)] ${mobileMenuOpen ? 'max-[850px]:!flex' : ''}`} aria-label="منوی اصلی">
           <a className="relative cursor-pointer whitespace-nowrap py-[10px] text-xs text-[#a0a0a0] no-underline transition-colors duration-[150ms] hover:text-[#f1f1f1] focus-visible:text-[#f1f1f1] after:absolute after:bottom-[2px] after:left-0 after:right-0 after:hidden after:h-px after:bg-[#dedede] after:content-[''] aria-[current=page]:text-[#f1f1f1] aria-[current=page]:after:block max-[850px]:w-full max-[850px]:px-[5px] max-[850px]:py-[11px] max-[850px]:text-right max-[850px]:aria-[current=page]:after:bottom-[5px] max-[850px]:aria-[current=page]:after:left-auto max-[850px]:aria-[current=page]:after:right-[5px] max-[850px]:aria-[current=page]:after:w-5" href="#wall" aria-current="page" onClick={() => setMobileMenuOpen(false)}>دیوار</a>
           <a className="relative cursor-pointer whitespace-nowrap py-[10px] text-xs text-[#a0a0a0] no-underline transition-colors duration-[150ms] hover:text-[#f1f1f1] focus-visible:text-[#f1f1f1] max-[850px]:w-full max-[850px]:px-[5px] max-[850px]:py-[11px] max-[850px]:text-right" href="/submit" onClick={() => setMobileMenuOpen(false)}>ثبت شکست</a>
@@ -381,7 +533,7 @@ function App() {
       <main id="wall" className="relative flex min-h-0 flex-1 flex-col bg-[#141414] px-[clamp(18px,4.5vw,68px)] pb-[18px] max-[700px]:px-[15px] max-[700px]:pb-3">
         <section className="flex min-h-[157px] shrink-0 items-end justify-between gap-6 border-b border-[#333] py-[22px] pb-[19px] max-[700px]:min-h-[135px] max-[700px]:items-center max-[700px]:gap-3 max-[700px]:py-[15px] max-[700px]:pb-3">
           <div>
-            <p className="mb-[9px] flex items-center gap-[9px] font-sans text-[9px] tracking-[0.02em] text-[#909090] max-[700px]:mb-[7px] max-[700px]:text-[8px]"><span className="inline-block h-[2px] w-[22px] bg-[#f1f1f1]" /> اطلسِ شکست / شمارهٔ ۰۱</p>
+            <p className="mb-[9px] flex items-center gap-[9px] font-sans text-[9px] tracking-[0.02em] text-[#909090] max-[700px]:mb-[7px] max-[700px]:text-[8px]"><span className="inline-block h-[2px] w-[22px] bg-[#f1f1f1]" /> روایت‌هایی از آن‌چه نشد / دفترِ ۰۱</p>
             <h1 className="m-0 font-kara text-[clamp(32px,4.3vw,49px)] font-light leading-[1.35] tracking-[-0.045em] text-[#f1f1f1] max-[700px]:max-w-[460px] max-[700px]:text-[clamp(26px,7vw,36px)] max-[700px]:leading-[1.5] max-[390px]:text-[25px]">
               هر شکست، <em className="not-italic text-[#929292]">روایتی برای گفتن دارد</em>
             </h1>          </div>
@@ -427,12 +579,15 @@ function App() {
             aria-label="نقشهٔ تعاملی شکست‌ها؛ برای جابه‌جایی بکشید و برای بزرگ‌نمایی از چرخ ماوس استفاده کنید"
           >
             <div className="absolute left-0 top-0" style={{ left: `${camera.x}px`, top: `${camera.y}px` }}>
-              <div className="absolute left-0 top-0 h-[2600px] w-[3600px]" style={{ zoom: camera.scale }}>
-                <svg className="pointer-events-none absolute left-0 top-0 z-0 overflow-visible" width="3600" height="2600" viewBox="0 0 3600 2600" aria-hidden="true">
-                <path className="fill-none stroke-[#797979] stroke-[2] [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]" d="M970 1500 C1080 1350 1000 1230 1160 1110 S1350 1080 1535 1200 S1680 1370 1820 1560 S2070 1510 2230 1450" />
-                <path className="fill-none stroke-[#797979] stroke-[2] [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]" d="M1370 730 C1460 760 1570 830 1700 800 S1900 680 2030 720" />
-                <path className="fill-none stroke-[#797979] stroke-[2] [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]" d="M1160 1110 C1280 960 1460 900 1700 800 C1800 890 1840 1030 1930 1150" />
-                <path className="fill-none stroke-[#797979] stroke-[2] [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]" d="M1535 1200 C1510 1360 1460 1490 1420 1600 M1930 1150 C1920 1290 1880 1430 1820 1560" />
+              <div className="absolute left-0 top-0 h-[2600px] w-[4400px]" style={{ zoom: camera.scale }}>
+                <svg className="pointer-events-none absolute left-0 top-0 z-0 overflow-visible" width="4400" height="2600" viewBox="0 0 4400 2600" aria-hidden="true">
+                  {failureThreads.map((thread) => (
+                    <path
+                      key={thread.id}
+                      className="fill-none stroke-[#858585] stroke-[1.5] opacity-60 [stroke-linecap:round] [vector-effect:non-scaling-stroke]"
+                      d={thread.path}
+                    />
+                  ))}
                 </svg>
                 {visibleFailures.map((failure) => <Note key={failure.code} failure={failure} index={failures.indexOf(failure)} onOpen={setActiveFailure} />)}
               </div>
@@ -464,6 +619,11 @@ function App() {
       <FailureDialog failure={activeFailure} onClose={() => setActiveFailure(null)} />
     </div>
   )
+}
+
+function App() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  return path === '/about' ? <AboutPage /> : <WallPage />
 }
 
 export default App
