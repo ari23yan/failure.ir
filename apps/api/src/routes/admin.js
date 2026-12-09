@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import * as adminController from '../controllers/adminController.js';
+import * as categoryController from '../controllers/categoryController.js';
 
 import { requireAuth } from '../middleware/auth.js';
 
@@ -98,6 +99,10 @@ router.patch(
   requireAuth,
   adminController.updateFailure
 );
+
+router.post('/categories', requireAuth, categoryController.createCategory);
+router.get('/categories', requireAuth, categoryController.getAdminCategories);
+router.delete('/categories/:key', requireAuth, categoryController.deleteCategory);
 
 /**
  * @swagger

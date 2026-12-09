@@ -7,6 +7,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import requestLogger from './utils/logger.js';
 import failuresRouter from './routes/failures.js';
 import adminRouter from './routes/admin.js';
+import categoriesRouter from './routes/categories.js';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './config/swagger.js';
 
@@ -16,7 +17,7 @@ const app = express();
 app.use(helmet());
 app.use(
   cors({
-    origin: env.CORS_ORIGIN,
+    origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean),
     credentials: true,
   })
 );
@@ -38,6 +39,7 @@ app.use('/api', apiLimiter);
 
 // Routes
 app.use('/api/failures', failuresRouter);
+app.use('/api/categories', categoriesRouter);
 app.use('/api/admin', adminRouter);
 
 // Health check

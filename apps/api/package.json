@@ -2,6 +2,9 @@
   "name": "@failure-ir/api",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=18.18.0 <19"
+  },
   "type": "module",
   "main": "src/server.js",
   "scripts": {
@@ -18,9 +21,9 @@
     "express-rate-limit": "^7.4.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.6.0",
+    "mongoose": "8.15.2",
     "morgan": "^1.10.0",
-    "swagger-jsdoc": "^6.3.0",
+    "swagger-jsdoc": "~6.2.8",
     "swagger-ui-express": "^5.0.1"
   }
 }

@@ -153,18 +153,51 @@ export async function addReaction(code, reactionType) {
 }
 
 /**
+ * Add a like to an approved failure.
+ */
+export async function addLike(code) {
+  const failure = await Failure.findOneAndUpdate(
+    { code, status: 'approved' },
+    { $inc: { likes: 1 } },
+    { new: true, projection: { likes: 1 } }
+  ).lean();
+
+  return failure;
+}
+
+/**
+ * Remove a like from an approved failure without allowing a negative count.
+ */
+export async function removeLike(code) {
+  const failure = await Failure.findOneAndUpdate(
+    { code, status: 'approved', likes: { $gt: 0 } },
+    { $inc: { likes: -1 } },
+    { new: true, projection: { likes: 1 } }
+  ).lean();
+
+  if (failure) return failure;
+
+  return Failure.findOne({ code, status: 'approved' }).select('likes').lean();
+}
+
+/**
  * Get all approved failures (for archive view).
  */
 export async function getAllFailures(page = 1, limit = 50) {
   const skip = (page - 1) * limit;
   const failures = await Failure.find({ status: 'approved' })
-    .select('code title author category position createdAt')
+    .select('code title story author category position year likes createdAt')
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limit)
     .lean();
 
+  const failuresWithMapPositions = failures.map((failure) => ({
+    ...failure,
+    mapPosition: generatePosition(failure.code),
+  }));
+
   const total = await Failure.countDocuments({ status: 'approved' });
 
-  return { failures, total, page, totalPages: Math.ceil(total / limit) };
+  return { failures: failuresWithMapPositions, total, page, totalPages: Math.ceil(total / limit) };
 }

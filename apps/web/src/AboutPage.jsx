@@ -1,115 +1,352 @@
-import { useEffect } from 'react'
-import Brand from './Brand.jsx'
 
-const ABOUT_SECTIONS = [
+import { useEffect, useRef, useState } from 'react'
+import { SiteFooter, SiteHeader } from './SiteChrome.jsx'
+import './AboutPage.css'
+
+const PRINCIPLES = [
   {
     number: '۰۱',
-    title: 'چرا این وب‌سایت؟',
-    text: 'بیشتر جاها از پایان‌های موفق حرف می‌زنیم. این دیوار جایی برای تجربه‌هایی است که به آن پایان نرسیدند: پروژه‌های نیمه‌کاره، تصمیم‌های اشتباه و فرصت‌هایی که از دست رفتند.',
+    title: 'بدون قضاوت',
+    text: 'قرار نیست به کسی بگوییم کجای کار اشتباه کرده یا دفعهٔ بعد چه‌کار کند. هرکس داستان خودش را دارد.',
   },
   {
     number: '۰۲',
-    title: 'چرا دربارهٔ شکست حرف بزنیم؟',
-    text: 'شکست بخشی از زندگی است، حتی وقتی به درس یا شروعی تازه تبدیل نمی‌شود. گفتن آن کمک می‌کند این بخش از تجربهٔ انسانی همیشه پشت روایت موفقیت پنهان نماند.',
+    title: 'بدون نام',
+    text: 'بعضی حرف‌ها را راحت‌تر می‌شود وقتی کسی نمی‌داند گوینده کیست. انتخاب با خود توست.',
   },
   {
     number: '۰۳',
-    title: 'چرا بی‌نام؟',
-    text: 'گاهی گفتن یک تجربه بدون معرفی خودمان آسان‌تر است. بی‌نام‌نوشتن یک انتخاب عادی است؛ اگر کسی بخواهد، می‌تواند نامش را هم همراه روایت بیاورد.',
-  },
-  {
-    number: '۰۴',
-    title: 'چرا دیوار؟',
-    text: 'یادداشت‌ها کنار هم می‌مانند، بی‌آنکه رتبه‌بندی شوند یا یکی پاسخ دیگری باشد. می‌شود روی دیوار مکث کرد، خواند و از روایتی به روایت دیگر رفت.',
-  },
-  {
-    number: '۰۵',
-    title: 'چرا هر روایت یک کد دارد؟',
-    text: 'کد، راهی ساده برای پیدا کردن یا ارجاع دادن به یک یادداشت است. روایت را قابل‌ردیابی می‌کند، بی‌آنکه نام نویسنده شناسهٔ آن باشد.',
+    title: 'بدون نسخه',
+    text: 'اینجا قرار نیست برای شکست‌ها راه‌حل پیدا کنیم. فقط می‌خواهیم داستان‌ها شنیده شوند.',
   },
 ]
+
+const WAVEFORM = [
+  18, 27, 15, 36, 22, 46, 30, 58, 37, 25, 48, 67, 39, 52, 29, 72, 44, 32,
+  57, 78, 43, 62, 34, 51, 84, 47, 31, 64, 40, 75, 49, 27, 59, 37, 70, 45,
+  88, 54, 34, 63, 43, 78, 50, 30, 57, 38, 70, 44, 62, 33, 80, 48, 26, 55,
+  39, 68, 46, 29, 59, 36, 74, 48, 22, 52, 35, 64, 42, 80, 48, 28, 58, 38,
+  70, 44, 30, 61, 39, 77, 47, 27, 55, 36, 66, 43, 82, 49, 25, 58, 37, 71,
+  45, 29, 62, 40, 75, 46, 32, 57, 38, 68, 43, 80, 50, 28, 60, 39, 73, 45,
+  31, 66, 42, 84, 48, 26, 56, 36, 70, 44, 30, 63, 40, 78, 47, 24, 55, 35,
+  67, 42, 81, 49, 29, 59, 38, 72, 45, 32, 64, 41, 77, 48, 27, 57, 36, 69,
+  43, 83, 50, 30, 61, 39, 74, 46, 28, 58, 37, 70, 44, 85, 51, 25, 56, 35,
+  68, 42, 79, 47, 31, 62, 40, 73, 45, 29, 59, 38, 76, 48, 26, 55, 36, 65,
+]
+
+function formatAudioTime(value) {
+  if (!Number.isFinite(value) || value < 0) return '۰۰:۰۰'
+
+  const minutes = Math.floor(value / 60)
+  const seconds = Math.floor(value % 60)
+
+  const toPersian = (number) =>
+    String(number)
+      .padStart(2, '0')
+      .replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])
+
+  return `${toPersian(minutes)}:${toPersian(seconds)}`
+}
+
+function AudioPlayer() {
+  const audioRef = useRef(null)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [currentTime, setCurrentTime] = useState(0)
+  const [duration, setDuration] = useState(0)
+  const [hasError, setHasError] = useState(false)
+
+  const progress = duration > 0 ? (currentTime / duration) * 100 : 0
+
+  const togglePlayback = async () => {
+    const audio = audioRef.current
+    if (!audio) return
+
+    if (audio.paused) {
+      try {
+        await audio.play()
+        setHasError(false)
+      } catch {
+        setHasError(true)
+      }
+      return
+    }
+
+    audio.pause()
+  }
+
+  const seek = (event) => {
+    const nextTime = Number(event.target.value)
+
+    if (!audioRef.current) return
+
+    audioRef.current.currentTime = nextTime
+    setCurrentTime(nextTime)
+  }
+
+  return (
+    <div className="voice-player">
+      <div className="voice-cover">
+        <img
+          className="voice-cover-image"
+          src="/book.jpg"
+          alt="جلد کتاب در ستایش شکست"
+        />
+      </div>
+
+      <div className="voice-player-content">
+        <div className="voice-player-label">
+          <span className="voice-live-dot" />
+          <span>یک مکث برای شنیدن</span>
+          <span className="voice-track-number" dir="ltr">
+            TRACK 01
+          </span>
+        </div>
+
+        <h2 className="voice-title">در ستایشِ شکست</h2>
+
+        <p className="voice-description">
+          بخش‌هایی از کتاب «در ستایش شکست»
+        </p>
+
+        <p className="voice-speaker">
+          گوینده <strong>ویسی</strong>
+        </p>
+
+        <div className="voice-timeline" dir="ltr">
+          <div className="voice-waveform" aria-hidden="true">
+            {WAVEFORM.map((height, index) => (
+              <span
+                key={index}
+                className={
+                  (index / WAVEFORM.length) * 100 <= progress
+                    ? 'is-played'
+                    : ''
+                }
+                style={{ height: `${height}%` }}
+              />
+            ))}
+          </div>
+
+          <input
+            className="voice-seek"
+            dir="ltr"
+            aria-label="جابه‌جایی در فایل صوتی"
+            type="range"
+            min="0"
+            max={duration || 1}
+            step="0.1"
+            value={Math.min(currentTime, duration || 1)}
+            onChange={seek}
+            style={{ '--voice-progress': `${progress}%` }}
+          />
+        </div>
+
+        <div className="voice-times" dir="ltr">
+          <span>{formatAudioTime(currentTime)}</span>
+          <span>{formatAudioTime(duration)}</span>
+        </div>
+
+        <div className="voice-controls" dir="ltr">
+          <button
+            className="voice-play-button"
+            type="button"
+            onClick={togglePlayback}
+            aria-label={isPlaying ? 'مکث در پخش' : 'پخش فایل صوتی'}
+          >
+            {isPlaying ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M8 5h3v14H8zM14 5h3v14h-3z"
+                  fill="currentColor"
+                />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M8 5.8v12.4c0 .7.8 1.1 1.4.7l9.2-6.2a.9.9 0 0 0 0-1.4l-9.2-6.2c-.6-.4-1.4 0-1.4.7Z"
+                  fill="currentColor"
+                />
+              </svg>
+            )}
+          </button>
+
+          <span className="voice-control-hint" dir="rtl">
+            {isPlaying ? 'در حال پخش' : 'برای شنیدن، پخش را بزنید'}
+          </span>
+
+          <span className="voice-format" dir="ltr">
+            MP3 <i /> 01
+          </span>
+        </div>
+
+        <p className="voice-error" role="status" aria-live="polite">
+          {hasError
+            ? 'پخش فایل صوتی ممکن نشد. لطفاً دوباره تلاش کنید.'
+            : ''}
+        </p>
+
+        <audio
+          ref={audioRef}
+          preload="metadata"
+          src="/FailureVoice.mp3"
+          onLoadedMetadata={(event) =>
+            setDuration(event.currentTarget.duration)
+          }
+          onDurationChange={(event) =>
+            setDuration(event.currentTarget.duration)
+          }
+          onTimeUpdate={(event) =>
+            setCurrentTime(event.currentTarget.currentTime)
+          }
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onEnded={() => setIsPlaying(false)}
+          onError={() => setHasError(true)}
+        />
+      </div>
+    </div>
+  )
+}
 
 function AboutPage() {
   useEffect(() => {
     const previousTitle = document.title
-    document.title = 'دربارهٔ failure.ir'
+    document.title = 'دربارهٔ شکست — failure.ir'
+
     return () => {
       document.title = previousTitle
     }
   }, [])
 
   return (
-    <div dir="rtl" className="min-h-[100svh] bg-[#141414] font-sans text-[#f1f1f1] [font-synthesis:none] [-moz-osx-font-smoothing:grayscale] [-webkit-font-smoothing:antialiased] [text-rendering:optimizeLegibility]">
-      <header className="relative z-20 flex min-h-[76px] items-center justify-between gap-5 border-b border-[#353535] bg-[linear-gradient(180deg,#222_0%,#1a1a1a_100%)] px-[clamp(18px,4.5vw,68px)] text-white max-[700px]:min-h-[68px] max-[700px]:px-[15px]">
-        <Brand href="/" label="بازگشت به دیوار شکست" />
-        <nav className="flex items-center gap-7 text-xs max-[700px]:gap-4 max-[390px]:gap-3 max-[390px]:text-[10px]" aria-label="منوی اصلی">
-          <a className="text-[#a0a0a0] no-underline transition-colors hover:text-white" href="/">دیوار</a>
-          <a className="border-b border-[#dedede] py-2 text-white no-underline" href="/about" aria-current="page">درباره</a>
-        </nav>
-      </header>
+    <div className="about-page" dir="rtl">
+      <SiteHeader activePage="about" />
 
-      <main id="about" className="mx-auto w-full max-w-[1440px] px-[clamp(20px,7vw,108px)] pb-16 max-[700px]:px-[20px] max-[700px]:pb-10">
-        <section className="grid min-h-[520px] grid-cols-[minmax(0,1fr)_minmax(230px,310px)] items-center gap-[clamp(38px,9vw,140px)] py-20 max-[760px]:min-h-0 max-[760px]:grid-cols-1 max-[760px]:gap-10 max-[760px]:py-12" aria-labelledby="about-title">
-          <div className="max-w-[760px]">
-            <p className="mb-5 flex items-center gap-3 font-sans text-[10px] tracking-[0.04em] text-[#999] max-[700px]:mb-4"><span className="h-[2px] w-7 bg-[#eee]" /> دربارهٔ پروژه / failure.ir</p>
-            <h1 id="about-title" className="m-0 font-kara text-[clamp(38px,6vw,76px)] font-light leading-[1.55] tracking-[-0.045em] text-[#f1f1f1] max-[700px]:text-[clamp(35px,10vw,52px)]">
-              جایی برای روایت‌هایی که <span className="text-[#888]">به پایان خوش نمی‌رسند</span>
-            </h1>
-            <p className="mt-7 max-w-[650px] text-[15px] leading-[2.2] text-[#bcbcbc] max-[700px]:mt-5 max-[700px]:text-[13px]">
-              failure.ir دیواری از تجربه‌های ناتمام و شکست‌خورده است. اینجا هر روایت می‌تواند همان‌طور که هست بماند؛ لازم نیست به درس، پیروزی یا شروعی تازه ختم شود.
-            </p>
-            <a href="/#wall" className="mt-8 inline-flex min-h-11 items-center gap-3 border border-[#555] px-4 text-[11px] text-[#eee] no-underline transition-colors hover:border-[#ddd] hover:bg-[#eee] hover:text-[#111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-              دیدن دیوار <span aria-hidden="true">←</span>
-            </a>
-          </div>
-
-          <aside className="relative mx-auto w-full max-w-[300px] rotate-[1.5deg] border border-[#c8c8c8] bg-[#e7e7e7] px-7 pb-8 pt-11 text-[#171717] shadow-[0_18px_45px_rgba(0,0,0,0.34)] max-[760px]:max-w-[360px]">
-            <span className="absolute left-1/2 top-[11px] h-[13px] w-[13px] -translate-x-1/2 rounded-full border border-[#888] bg-[#f7f7f7] shadow-[0_2px_5px_rgba(0,0,0,0.28)]" aria-hidden="true" />
-            <p className="mb-7 font-sans text-[9px] tracking-[0.08em] text-[#777]">یادداشتِ روی دیوار</p>
-            <blockquote className="m-0 font-kara text-[25px] font-light leading-[1.9]">
-              همه از موفقیت‌هاشون می‌گن. ما از شکست‌هامون می‌نویسیم.
-            </blockquote>
-            <p className="mb-0 mt-8 border-t border-[#c5c5c5] pt-4 font-sans text-[9px] text-[#777]">failure.ir</p>
-          </aside>
-        </section>
-
-        <section className="border-t border-[#393939] py-12 max-[700px]:py-9" aria-labelledby="why-title">
-          <div className="mb-6 flex items-end justify-between gap-5 max-[700px]:mb-3">
+      <main className="about-main">
+        {/* Audio section */}
+        <section
+          id="listen"
+          className="about-listen"
+          aria-labelledby="listen-title"
+        >
+          <div className="about-section-heading">
             <div>
-              <p className="mb-2 font-sans text-[9px] text-[#888]">چند پرسش ساده</p>
-              <h2 id="why-title" className="m-0 font-kara text-[32px] font-light leading-[1.6] max-[700px]:text-[27px]">این دیوار برای چیست؟</h2>
+              <p className="about-section-kicker">
+                چیزی برای شنیدن <span>·</span> 
+              </p>
+
+              <h2 id="listen-title">چند دقیقه گوش کن.</h2>
             </div>
-            <span className="pb-2 font-sans text-[9px] text-[#777] max-[500px]:hidden">پنج پاسخ کوتاه</span>
           </div>
 
-          <div className="border-b border-[#393939]">
-            {ABOUT_SECTIONS.map((item) => (
-              <article key={item.number} className="grid grid-cols-[76px_minmax(0,1fr)] gap-5 border-t border-[#393939] py-6 sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-8 sm:py-7">
-                <span className="pt-1 font-sans text-[11px] text-[#777]">/ {item.number}</span>
-                <div className="grid gap-3 md:grid-cols-[minmax(190px,0.75fr)_minmax(0,1.25fr)] md:gap-10">
-                  <h3 className="m-0 font-kara text-[21px] font-light leading-[1.7] text-[#eee] max-[700px]:text-[18px]">{item.title}</h3>
-                  <p className="m-0 max-w-[660px] text-[12px] leading-[2.1] text-[#aaa] max-[700px]:text-[11px]">{item.text}</p>
-                </div>
-              </article>
-            ))}
+          <AudioPlayer />
+        </section>
+
+        {/* Reading section */}
+        <section
+          className="about-reading"
+          aria-labelledby="reading-title"
+        >
+          <div className="about-reading-heading">
+            <p className="about-section-kicker">
+              چیزی برای خواندن <span>·</span> 
+            </p>
+
+            <h2 id="reading-title">شکست، از نزدیک.</h2>
+
+            <p>
+              از کتاب «در ستایش شکست» نوشتهٔ کاستیکا براداتان
+            </p>
+          </div>
+
+          <article className="about-reading-copy">
+            <blockquote>
+              همۀ ما به دنیا آمده‌ایم که شکست بخوریم. تا دم مرگ
+              تمرین شکست می‌کنیم و ادامۀ کار را به دیگران می‌سپاریم.
+              شکست هم مثل گناه می‌تواند ننگین باشد و اعتراف به آن
+              ما را خجالت‌زده کند. شکست زشت هم هست. به همان زشتی
+              گناه. شکست می‌تواند به اندازۀ خود زندگی بی‌رحم و
+              خانمان‌برانداز باشد. اما شکست معمولاً به اندازۀ کافی
+              بررسی نمی‌شود، کلاً نادیده انگاشته می‌شود یا حتی
+              بدتر، به دست مرشدهای خودیاری و بازاریابان و امثالهم
+              به چیزی مد روز تبدیل می‌شود. همۀ این گروه‌ها با
+              تلاش‌های جدی‌شان برای عوض کردن تصویر شکست و قالب
+              کردنش به مشتری به عنوان پلۀ موفقیت، مضحکه‌ای از این
+              مفهوم ساخته‌اند. پرسش این‌جاست که چگونه شکست واقعی
+              را از شکستی قلابی که در بساط مرشدان خودیاری پیدا
+              می‌شود، تشخیص بدهیم. جواب ساده است: شکست همیشه به
+              فروتنی منجر می‌شود. اگر نشد، شکست واقعی نیست. و این
+              همان موضوعی است که کاستیکا براداتان در مجموعۀ
+              «در ستایش شکست» سعی دارد در موردش صحبت کند.
+            </blockquote>
+          </article>
+        </section>
+
+        {/* About section */}
+        <section
+          className="about-meaning"
+          aria-labelledby="meaning-title"
+        >
+          <div className="about-meaning-heading">
+            <p className="about-section-kicker">
+              دربارهٔ failure.ir<span>·</span> 
+            </p>
+
+            <h2 id="meaning-title">
+              بعضی داستان‌ها
+              <br />
+              <span>پایان خوشی ندارند.</span>
+            </h2>
+          </div>
+
+          <div className="about-meaning-copy">
+            <p>
+              یک شغل که از دست رفت. رابطه‌ای که دوام نیاورد.
+              رؤیایی که هیچ‌وقت به واقعیت نرسید. تصمیمی که هنوز
+              گاهی به آن فکر می‌کنیم. این‌ها هم بخشی از زندگی‌اند؛
+              حتی اگر ترجیح بدهیم درباره‌شان حرف نزنیم.
+            </p>
+
+            <p>
+              اینجا جایی برای همین داستان‌هاست. برای چیزهایی
+              که آن‌طور که می‌خواستیم پیش نرفتند و شاید هیچ‌وقت هم
+              درست نشوند. اینجا لازم نیست چیزی را زیباتر تعریف
+              کنیم، از خودمان قهرمان بسازیم یا برای اتفاقی که
+              افتاده معنایی پیدا کنیم.
+            </p>
+
+            <p>
+              ایدهٔ این پروژه از کتاب
+              <em> In Praise of Failure </em>
+              نوشتهٔ کاستیکا براداتان الهام گرفته است؛ کتابی که
+              ما را دعوت می‌کند به شکست جور دیگری نگاه کنیم.
+              شاید بعضی تجربه‌ها قرار نیست جبران شوند؛ فقط باید
+              جایی برای گفتن داشته باشند.
+            </p>
           </div>
         </section>
 
-        <section className="grid gap-8 border-t border-[#393939] py-12 md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] md:gap-14 max-[700px]:py-9" aria-labelledby="inspiration-title">
-          <div>
-            <p className="mb-2 font-sans text-[9px] text-[#888]">پشتِ این ایده</p>
-            <h2 id="inspiration-title" className="m-0 font-kara text-[30px] font-light leading-[1.7]">الهام از یک پرسش</h2>
-          </div>
-          <p className="m-0 max-w-[720px] text-[12px] leading-[2.2] text-[#aaa] max-[700px]:text-[11px]">
-            این پروژه از نگاه کوستیکا براداتان به شکست و از ایده‌هایی که در کتاب <em className="not-italic text-[#ddd]">In Praise of Failure</em> طرح می‌کند الهام گرفته است: شکست را می‌شود بخشی از وضعیت انسانی دید، نه فقط پله‌ای برای رسیدن به موفقیت. نوشته‌های این دیوار با زبان خودشان روایت می‌شوند.
-          </p>
-        </section>
+        {/* Principles section */}
+        <section
+          className="about-principles"
+          aria-label="اصول failure.ir"
+        >
+          {PRINCIPLES.map((item) => (
+            <article
+              className="about-principle"
+              key={item.number}
+            >
+      
 
-        <footer className="flex flex-wrap items-center justify-between gap-5 border-t border-[#393939] pt-7 text-[10px] text-[#888]">
-          <span>failure.ir / دیوار یادداشت‌ها</span>
-          <a href="/#wall" className="text-[#ddd] underline decoration-[#666] underline-offset-4 hover:decoration-white">بازگشت به دیوار</a>
-        </footer>
+              <h3>{item.title}</h3>
+
+              <p>{item.text}</p>
+            </article>
+          ))}
+        </section>
       </main>
+
+      <SiteFooter />
     </div>
   )
 }

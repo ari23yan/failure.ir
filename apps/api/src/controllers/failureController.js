@@ -124,6 +124,38 @@ export async function addReaction(req, res, next) {
 }
 
 /**
+ * POST /api/failures/:code/likes — Add a like to a failure.
+ */
+export async function addLike(req, res, next) {
+  try {
+    const failure = await failureService.addLike(req.params.code);
+    if (!failure) {
+      return res.status(404).json({ ok: false, error: 'Failure not found' });
+    }
+
+    res.json({ ok: true, data: { likes: failure.likes } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * DELETE /api/failures/:code/likes — Remove a like from a failure.
+ */
+export async function removeLike(req, res, next) {
+  try {
+    const failure = await failureService.removeLike(req.params.code);
+    if (!failure) {
+      return res.status(404).json({ ok: false, error: 'Failure not found' });
+    }
+
+    res.json({ ok: true, data: { likes: Math.max(0, Number(failure.likes) || 0) } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
  * GET /api/failures/archive — Get all failures (paginated).
  */
 export async function getArchive(req, res, next) {

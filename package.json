@@ -2,6 +2,9 @@
   "name": "failure-ir",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=18.18.0 <19"
+  },
   "description": "failure.ir — an infinite wall of human failures",
   "workspaces": [
     "apps/web",

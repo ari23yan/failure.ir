@@ -1,0 +1,132 @@
+.welcome-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  width: min(650px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(90svh, 620px);
+  padding: 38px clamp(26px, 5vw, 42px) 32px;
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  border: 1px solid #424242;
+  border-radius: 2px;
+  background: #1b1b1b;
+  color: #e8e8e8;
+  font-family: 'Samim', Tahoma, sans-serif;
+  box-shadow: 0 18px 56px rgba(0, 0, 0, 0.32);
+  text-align: right;
+}
+
+.welcome-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.68);
+}
+
+.welcome-dialog:focus {
+  outline: none;
+}
+
+.welcome-close {
+  position: absolute;
+  top: 13px;
+  left: 15px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #a0a0a0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.welcome-close:hover {
+  color: #f1f1f1;
+}
+
+.welcome-close:focus-visible,
+.welcome-actions a:focus-visible {
+  outline: 1px solid #e8e8e8;
+  outline-offset: 4px;
+}
+
+.welcome-eyebrow {
+  margin: 3px 0 8px;
+  color: #a0a0a0;
+  font-size: 10px;
+}
+
+.welcome-dialog h2 {
+  max-width: 390px;
+  margin: 0 0 14px;
+  color: #f1f1f1;
+  font-family: 'Samim', Tahoma, sans-serif;
+  font-size: clamp(23px, 5vw, 29px);
+  font-weight: 500;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+.welcome-copy {
+  color: #c7c7c7;
+  font-size: 12px;
+  line-height: 2;
+  text-align: justify;
+}
+
+.welcome-copy p {
+  margin: 0;
+}
+
+.welcome-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid #353535;
+}
+
+.welcome-actions a {
+  color: inherit;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.welcome-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #f1f1f1 !important;
+}
+
+.welcome-primary span {
+  color: #a0a0a0;
+  font-size: 14px;
+}
+
+.welcome-primary:hover,
+.welcome-secondary:hover {
+  color: #fff !important;
+  text-decoration: underline;
+  text-decoration-color: #777777;
+  text-underline-offset: 4px;
+}
+
+.welcome-secondary {
+  color: #a0a0a0 !important;
+}
+
+@media (max-width: 480px) {
+  .welcome-dialog {
+    padding: 33px 22px 24px;
+  }
+
+  .welcome-actions {
+    flex-wrap: wrap;
+    gap: 14px 22px;
+  }
+}

@@ -46,7 +46,7 @@ export const FAILURE_CODE_PADDING = 6;
  */
 export const LIMITS = {
   TITLE_MIN: 3,
-  TITLE_MAX: 120,
+  TITLE_MAX: 60,
   STORY_MIN: 10,
   STORY_MAX: 5000,
   TAGS_MAX: 5,

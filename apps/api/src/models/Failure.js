@@ -63,6 +63,11 @@ const failureSchema = new mongoose.Schema(
       unexpected: { type: Number, default: 0 },
       thankYou: { type: Number, default: 0 },
     },
+    likes: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     unresolvedStatus: {
       type: String,
       enum: ['unresolved', 'over', 'unknown', null],

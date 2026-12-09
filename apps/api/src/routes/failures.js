@@ -157,6 +157,27 @@ router.post(
 
 /**
  * @swagger
+ * /api/failures/{code}/likes:
+ *   post:
+ *     summary: Add a like to a failure
+ *     tags: [Failures]
+ *     parameters:
+ *       - in: path
+ *         name: code
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Like added successfully
+ *       404:
+ *         description: Failure not found
+ */
+router.post('/:code/likes', failureController.addLike);
+router.delete('/:code/likes', failureController.removeLike);
+
+/**
+ * @swagger
  * /api/failures/{code}/report:
  *   post:
  *     summary: Report a failure
