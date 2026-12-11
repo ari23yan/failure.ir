@@ -1,0 +1,106 @@
+.brand-mark {
+  position: relative;
+  display: block;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.brand-mark__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  transition: transform 480ms cubic-bezier(0.2, 0.76, 0.22, 1);
+}
+
+.brand-mark__image--base {
+  opacity: 1;
+  transition: opacity 90ms ease;
+}
+
+.brand-mark__piece {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.brand-mark__piece--upper {
+  z-index: 2;
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 55% 40%, 55% 51%, 0 51%);
+}
+
+.brand-mark__piece--lower {
+  z-index: 2;
+  clip-path: polygon(0 49%, 55% 49%, 55% 51%, 100% 51%, 100% 100%, 0 100%);
+}
+
+.brand-mark__piece--splinter-upper {
+  z-index: 1;
+  clip-path: inset(40% 34% 52% 54%);
+}
+
+.brand-mark__piece--splinter-lower {
+  z-index: 1;
+  clip-path: inset(47% 33% 49% 55%);
+}
+
+.brand-mark__image--upper {
+  transition-duration: 500ms;
+}
+
+.brand-mark__image--lower {
+  transition-duration: 540ms;
+}
+
+.brand-mark__image--splinter-upper {
+  transition-duration: 370ms;
+}
+
+.brand-mark__image--splinter-lower {
+  transition-duration: 400ms;
+}
+
+.brand-mark-trigger:hover .brand-mark__image--base,
+.brand-mark-trigger:focus-visible .brand-mark__image--base {
+  opacity: 0;
+}
+
+.brand-mark-trigger:hover .brand-mark__piece,
+.brand-mark-trigger:focus-visible .brand-mark__piece {
+  opacity: 1;
+}
+
+.brand-mark-trigger:hover .brand-mark__image--upper,
+.brand-mark-trigger:focus-visible .brand-mark__image--upper {
+  transform: translateY(1.9%);
+}
+
+.brand-mark-trigger:hover .brand-mark__image--lower,
+.brand-mark-trigger:focus-visible .brand-mark__image--lower {
+  transform: translate(-1.2%, -1.9%);
+  transition-delay: 35ms;
+}
+
+.brand-mark-trigger:hover .brand-mark__image--splinter-upper,
+.brand-mark-trigger:focus-visible .brand-mark__image--splinter-upper {
+  transform: translate(-13%, 1.9%);
+  transition-delay: 90ms;
+}
+
+.brand-mark-trigger:hover .brand-mark__image--splinter-lower,
+.brand-mark-trigger:focus-visible .brand-mark__image--splinter-lower {
+  transform: translate(-14%, -1.9%);
+  transition-delay: 125ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark__image,
+  .brand-mark__piece {
+    transition-duration: 0.01ms;
+    transition-delay: 0ms;
+  }
+}

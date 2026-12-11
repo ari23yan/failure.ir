@@ -6,6 +6,7 @@ import {
 } from '@failure-ir/shared'
 
 import { SiteFooter, SiteHeader } from './SiteChrome.jsx'
+import BrandMark from './BrandMark.jsx'
 import { getApiErrorMessage } from './api/errorMessage.js'
 import { submitFailure } from './api/failures.js'
 import { useCategories } from './useCategories.js'
@@ -104,6 +105,10 @@ function SubmissionPage() {
             <span />
             فرم ثبت شکست
           </p>
+          <h1 id="submission-title">از تجربه‌ات بگو</h1>
+          <p>
+            از چیزی بنویس که آن‌طور که می‌خواستی پیش نرفت. لازم نیست روایتت کامل باشد، لازم نیست از آن نتیجه‌ای گرفته باشی یا حتی بدانی چطور باید درباره‌اش حرف بزنی.
+          </p>
         </section>
 
         {submission ? (
@@ -156,6 +161,8 @@ function SubmissionPage() {
               onSubmit={handleSubmit}
             >
               <div className="submission-form-heading">
+                <span>روایت تازه</span>
+                <span>تا {LIMITS.STORY_MAX} نویسه</span>
               </div>
 
               <label className="submission-field">
@@ -172,6 +179,7 @@ function SubmissionPage() {
                   minLength={LIMITS.TITLE_MIN}
                   maxLength={LIMITS.TITLE_MAX}
                   autoComplete="off"
+                  placeholder="یک عنوان کوتاه برای روایتت"
                   required
                 />
 
@@ -192,6 +200,7 @@ function SubmissionPage() {
                   minLength={LIMITS.STORY_MIN}
                   maxLength={LIMITS.STORY_MAX}
                   rows="7"
+                  placeholder="چی شد؟ از تجربه‌ای بنویس که دوست داری با دیگران به اشتراک بگذاری."
                   required
                 />
 
@@ -200,10 +209,23 @@ function SubmissionPage() {
                 </small>
               </label>
 
+              <button
+                className="submission-ai-review"
+                type="button"
+                disabled
+                aria-describedby="submission-ai-review-status"
+              >
+                <span className="submission-ai-review-icon" aria-hidden="true">✦</span>
+                <span>بازبینی متن با هوش مصنوعی</span>
+                <span className="submission-ai-review-status" id="submission-ai-review-status">
+                  به‌زودی
+                </span>
+              </button>
+
               <div className="submission-row">
                 <label className="submission-field">
                   <span>
-دسته‌بندی
+                    دسته‌بندی
                   </span>
 
                   <div className="submission-select-wrap">
@@ -229,10 +251,6 @@ function SubmissionPage() {
                 </label>
 
                 <div className="submission-anonymous-control">
-                  <span className="submission-label">
-                    نامت چطور نمایش داده شود؟
-                  </span>
-
                   <label className="submission-checkbox">
                     <input
                       type="checkbox"
@@ -249,27 +267,27 @@ function SubmissionPage() {
 
                     <span>ترجیح می‌دهم ناشناس بمانم</span>
                   </label>
+
+                  <label
+                    className={`submission-field submission-name-field${isAnonymous ? ' is-anonymous' : ''}`}
+                    aria-hidden={isAnonymous}
+                  >
+                    <span>نام</span>
+
+                    <input
+                      type="text"
+                      name="name"
+                      value={form.name}
+                      onChange={updateField('name')}
+                      maxLength={LIMITS.NAME_MAX}
+                      autoComplete="name"
+                      placeholder="نام یا نام مستعار"
+                      disabled={isAnonymous}
+                      required={!isAnonymous}
+                    />
+                  </label>
                 </div>
               </div>
-
-              {!isAnonymous && (
-                <label className="submission-field submission-name-field">
-                  <span>
-نام
-                  </span>
-
-                  <input
-                    type="text"
-                    name="name"
-                    value={form.name}
-                    onChange={updateField('name')}
-                    maxLength={LIMITS.NAME_MAX}
-                    autoComplete="name"
-                    placeholder="نام یا نام مستعار"
-                    required
-                  />
-                </label>
-              )}
 
               {error && (
                 <p className="submission-error" role="alert">
@@ -287,12 +305,7 @@ function SubmissionPage() {
             </form>
 
             <aside className="submission-aside">
-              <img
-                className="submission-aside-logo"
-                src="/failure-logo.png"
-                alt="نشان شکست"
-                draggable="false"
-              />
+              <BrandMark className="submission-aside-logo" alt="نشان شکست" />
               <div className="submission-aside-note">
                 <h2>قبل از انتشار، یک بررسی کوتاه</h2>
                 <p>

@@ -1,34 +1,40 @@
 import rateLimit from 'express-rate-limit';
 
+const isLocal = process.env.NODE_ENV !== 'production';
+
+const createLimiter = (windowMs, max, error) =>
+  rateLimit({
+    windowMs,
+    max,
+    skip: () => isLocal,
+    message: { ok: false, error },
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
 /**
  * General API rate limiter.
  */
-export const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100,
-  message: { ok: false, error: 'Too many requests, please try again later' },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
+export const apiLimiter = createLimiter(
+  15 * 60 * 1000,
+  40,
+  'Too many requests, please try again later'
+);
 
 /**
- * Stricter limiter for submissions.
+ * Limiter for submissions.
  */
-export const submitLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  max: 10,
-  message: { ok: false, error: 'Too many submissions, please try again later' },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
+export const submitLimiter = createLimiter(
+  60 * 60 * 1000,
+  3,
+  'Too many submissions, please try again later'
+);
 
 /**
  * Limiter for reports.
  */
-export const reportLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  max: 20,
-  message: { ok: false, error: 'Too many reports, please try again later' },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
+export const reportLimiter = createLimiter(
+  60 * 60 * 1000,
+  5,
+  'Too many reports, please try again later'
+);

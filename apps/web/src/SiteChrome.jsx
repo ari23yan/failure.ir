@@ -21,8 +21,10 @@ function SiteHeader({ activePage, onSearch, children, brandLabel = 'بازگشت
   }
 
   return (
-    <header className="site-header" dir="rtl">
-      <Brand href="/" label={brandLabel} />
+    <header className={`site-header${children ? ' has-tools' : ''}`} dir="rtl">
+      <div className="site-header-brand">
+        <Brand href="/" label={brandLabel} />
+      </div>
       <nav id="site-navigation" className={`site-header-nav${menuOpen ? ' is-open' : ''}`} aria-label="منوی اصلی">
         {NAV_ITEMS.map((item) => (
           <a
@@ -35,16 +37,18 @@ function SiteHeader({ activePage, onSearch, children, brandLabel = 'بازگشت
           </a>
         ))}
       </nav>
-      <button
-        className="site-menu-toggle"
-        type="button"
-        aria-expanded={menuOpen}
-        aria-controls="site-navigation"
-        aria-label={menuOpen ? 'بستن منو' : 'بازکردن منو'}
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <span aria-hidden="true"><i /><i /><i /></span>
-      </button>
+      <div className="site-header-actions">
+        <button
+          className="site-menu-toggle"
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="site-navigation"
+          aria-label={menuOpen ? 'بستن منو' : 'بازکردن منو'}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span aria-hidden="true"><i /><i /><i /></span>
+        </button>
+      </div>
       <div className="site-header-tools">{children}</div>
     </header>
   )

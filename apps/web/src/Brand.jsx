@@ -1,18 +1,14 @@
+import BrandMark from './BrandMark.jsx'
+
 function Brand({ href, label }) {
   return (
     <a
       href={href}
-      className="group inline-flex shrink-0 items-center gap-[11px] text-inherit no-underline max-[700px]:gap-[9px]"
+      className="group brand-mark-trigger inline-flex shrink-0 items-center gap-[11px] text-inherit no-underline max-[700px]:gap-[9px]"
       aria-label={label}
     >
       <span className="grid size-[46px] shrink-0 place-items-center rounded-[3px] border border-[#454545] bg-[#202020] transition-colors duration-150 group-hover:border-[#777] max-[700px]:size-[40px]">
-        <img
-          className="block h-[40px] w-[28px] object-contain max-[700px]:h-[35px] max-[700px]:w-[24px]"
-          src="/failure-logo.png"
-          alt=""
-          aria-hidden="true"
-          draggable="false"
-        />
+        <BrandMark className="h-[40px] w-[28px] max-[700px]:h-[35px] max-[700px]:w-[24px]" />
       </span>
       <span className="flex flex-col items-start gap-[5px] leading-none">
         <span className="text-[18px] font-bold tracking-[-0.035em] text-[#f1f1f1] max-[700px]:text-base">شکست</span>
